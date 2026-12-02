@@ -307,6 +307,137 @@
     return null;
   }
 
+  /* Deterministic 0–1 hash so each door's wax puddle is unique but stable. */
+  function waxRand(day, i) {
+    const x = Math.sin(day * 12.9898 + i * 78.233) * 43758.5453;
+    return x - Math.floor(x);
+  }
+
+  function waxRot(day) {
+    const n = ((day * 17 + 5) % 13) - 6;
+    return n === 0 ? (day % 2 ? -2.5 : 2.5) : n;
+  }
+
+  function waxClosePath(pts) {
+    const n = pts.length;
+    let d = "";
+    for (let i = 0; i < n; i++) {
+      const p0 = pts[(i - 1 + n) % n];
+      const p1 = pts[i];
+      const p2 = pts[(i + 1) % n];
+      const p3 = pts[(i + 2) % n];
+      const c1x = p1[0] + (p2[0] - p0[0]) / 6;
+      const c1y = p1[1] + (p2[1] - p0[1]) / 6;
+      const c2x = p2[0] - (p3[0] - p1[0]) / 6;
+      const c2y = p2[1] - (p3[1] - p1[1]) / 6;
+      if (i === 0) d += "M" + p1[0].toFixed(2) + "," + p1[1].toFixed(2);
+      d += "C" + c1x.toFixed(2) + "," + c1y.toFixed(2) + "," +
+        c2x.toFixed(2) + "," + c2y.toFixed(2) + "," +
+        p2[0].toFixed(2) + "," + p2[1].toFixed(2);
+    }
+    return d + "Z";
+  }
+
+  /* Hand-poured crimson wax silhouette, unique per day. Generic stamp only. */
+  function waxBlobPath(day) {
+    const R = (i) => waxRand(day, i);
+    const n = 22;
+    const rx = 34.2 + R(1) * 3.2;
+    const ry = 33.4 + R(2) * 3.2;
+    /* Wide, rounded pour-lobes (not sharp teardrops). */
+    const drips = [{ a: Math.PI / 2 + (R(4) - 0.5) * 0.8, w: 0.36 + R(5) * 0.14, h: 3.4 + R(6) * 5.2, round: true }];
+    if (R(7) > 0.4) {
+      drips.push({ a: Math.PI / 2 + (R(8) - 0.5) * 1.05, w: 0.26 + R(9) * 0.1, h: 2.2 + R(10) * 3.6, round: true });
+    }
+    const lobes = [
+      { a: -0.4 + (R(11) - 0.5) * 1.2, w: 0.38, h: 1.6 + R(12) * 2.8 },
+      { a: Math.PI + (R(13) - 0.5) * 0.9, w: 0.34, h: 1.3 + R(14) * 2.4 },
+    ];
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+      const wobble =
+        Math.sin(a * 2 + R(15) * 6.2) * (1.35 + R(16) * 1.25) +
+        Math.sin(a * 3 + R(17) * 5.1) * (0.85 + R(18) * 0.9) +
+        Math.sin(a * 5 + R(19) * 4.4) * 0.55;
+      const ell = (rx * ry) / Math.sqrt((ry * Math.cos(a)) ** 2 + (rx * Math.sin(a)) ** 2);
+      let r = ell + wobble;
+      drips.concat(lobes).forEach((d) => {
+        let da = a - d.a;
+        while (da > Math.PI) da -= Math.PI * 2;
+        while (da < -Math.PI) da += Math.PI * 2;
+        if (Math.abs(da) < d.w) {
+          const u = da / d.w;
+          const k = d.round ? Math.sqrt(Math.max(0, 1 - u * u)) : Math.cos(u * Math.PI / 2) ** 2;
+          r += d.h * k;
+        }
+      });
+      pts.push([60 + Math.cos(a) * r, 60 + Math.sin(a) * r]);
+    }
+    return waxClosePath(pts);
+  }
+
+  function waxStar(cx, cy, ro, ri) {
+    let d = "";
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 === 0 ? ro : ri;
+      const a = -Math.PI / 2 + i * Math.PI / 5;
+      d += (i ? "L" : "M") + (cx + Math.cos(a) * r).toFixed(2) + "," + (cy + Math.sin(a) * r).toFixed(2);
+    }
+    return d + "Z";
+  }
+
+  function waxSealSvg(day) {
+    const id = "w" + day;
+    const blob = waxBlobPath(day);
+    const numSize = day < 10 ? 30 : 24;
+    const star = waxStar(60, 43.2, 4.4, 1.85);
+    return `<svg class="wax-svg" viewBox="0 0 120 120" width="120" height="120" aria-hidden="true" focusable="false">
+      <defs>
+        <radialGradient id="${id}g" cx="34%" cy="28%" r="72%">
+          <stop offset="0%" stop-color="#e14a50"/>
+          <stop offset="28%" stop-color="#a61c24"/>
+          <stop offset="68%" stop-color="#7a0f16"/>
+          <stop offset="100%" stop-color="#4a070c"/>
+        </radialGradient>
+        <radialGradient id="${id}h" cx="32%" cy="26%" r="55%">
+          <stop offset="0%" stop-color="#ffe4d6" stop-opacity="0.72"/>
+          <stop offset="22%" stop-color="#ffb6a4" stop-opacity="0.28"/>
+          <stop offset="58%" stop-color="#ffeedd" stop-opacity="0"/>
+        </radialGradient>
+        <clipPath id="${id}c"><path d="${blob}"/></clipPath>
+        <filter id="${id}s" x="-18%" y="-12%" width="136%" height="148%">
+          <feDropShadow dx="0.5" dy="2.6" stdDeviation="1.7" flood-color="#120405" flood-opacity="0.55"/>
+        </filter>
+        <filter id="${id}t" x="-8%" y="-8%" width="116%" height="116%">
+          <feTurbulence type="fractalNoise" baseFrequency="1.05" numOctaves="2" seed="${day}" result="n"/>
+          <feComponentTransfer in="n" result="t"><feFuncA type="table" tableValues="0 0.1 0"/></feComponentTransfer>
+          <feBlend in="SourceGraphic" in2="t" mode="multiply"/>
+        </filter>
+      </defs>
+      <path d="${blob}" fill="url(#${id}g)" stroke="#3f070a" stroke-width="0.85" filter="url(#${id}s)"/>
+      <g clip-path="url(#${id}c)" filter="url(#${id}t)">
+        <rect width="120" height="120" fill="url(#${id}g)"/>
+      </g>
+      <g clip-path="url(#${id}c)">
+        <ellipse cx="40" cy="38" rx="26" ry="16" fill="url(#${id}h)" transform="rotate(-28 40 38)"/>
+        <ellipse cx="36" cy="32" rx="10" ry="4.6" fill="#fff3ea" fill-opacity="0.62" transform="rotate(-30 36 32)"/>
+        <circle cx="60" cy="60" r="27" fill="rgba(40,4,8,0.26)"/>
+        <circle cx="60" cy="61" r="23.8" fill="none" stroke="rgba(20,2,4,0.55)" stroke-width="2"/>
+        <circle cx="60" cy="58.9" r="23.8" fill="none" stroke="rgba(255,220,200,0.42)" stroke-width="1.45"/>
+        <circle cx="60" cy="60" r="23.8" fill="none" stroke="rgba(90,14,18,0.8)" stroke-width="0.75"/>
+        <path d="${star}" fill="#f3e0c8"/>
+        <text x="60.5" y="68.2" text-anchor="middle" font-family="Cormorant Garamond, Times New Roman, serif" font-weight="700" font-size="${numSize}" fill="rgba(40,6,8,0.45)">${day}</text>
+        <text x="60" y="67.2" text-anchor="middle" font-family="Cormorant Garamond, Times New Roman, serif" font-weight="700" font-size="${numSize}" fill="#f3e0c8">${day}</text>
+        <text x="60.4" y="80.4" text-anchor="middle" font-family="Outfit, Segoe UI, sans-serif" font-weight="500" font-size="6.2" letter-spacing="1.7" fill="rgba(40,6,8,0.4)">SEALED</text>
+        <text x="60" y="79.6" text-anchor="middle" font-family="Outfit, Segoe UI, sans-serif" font-weight="500" font-size="6.2" letter-spacing="1.7" fill="#e8c9a8">SEALED</text>
+      </g>
+      <g class="wax-glint" clip-path="url(#${id}c)">
+        <ellipse cx="48" cy="50" rx="9" ry="34" fill="#fff6ee" fill-opacity="0.28" transform="rotate(-32 48 50)"/>
+      </g>
+    </svg>`;
+  }
+
   function renderDoors(now) {
     const realDay = BUILD_MAX_DAY;
 
@@ -318,7 +449,7 @@
         const hintLabel = b.contributor ? `, up next from ${escapeHtml(b.contributor)}` : "";
         return `<div class="door-slot" data-day="${b.day}"><button class="door is-locked${b.contributor ? " is-up-next" : ""}" type="button" disabled data-day="${b.day}" aria-label="Day ${b.day} locked until ${formatUnlockDate(b.day)}${hintLabel}">
           <span class="door-face">
-            <span class="wax">${b.day}<small>sealed</small></span>
+            <span class="wax" style="--wax-rot:${waxRot(b.day)}deg">${waxSealSvg(b.day)}</span>
             <span class="unlocks">Unlocks ${formatUnlockDate(b.day)}</span>
             ${hint}
           </span>

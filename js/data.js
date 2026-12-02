@@ -1,11 +1,11 @@
 /* The Whisky Advent -- published data. Future doors are sealed stubs; nothing to see here. */
-window.BUILD_MAX_DAY = 1;
+window.BUILD_MAX_DAY = 2;
 window.WHISKY_ADVENT = {
   "year": 2026,
   "timezone": "America/Los_Angeles",
   "startDate": "2026-12-01",
   "title": "The Whisky Advent",
-  "buildMaxDay": 1,
+  "buildMaxDay": 2,
   "bottles": [
     {
       "day": 1,
@@ -50,14 +50,44 @@ window.WHISKY_ADVENT = {
     },
     {
       "day": 2,
-      "locked": true,
-      "unlockDate": "2026-12-02",
-      "contributor": "David D'Atille"
+      "date": "2026-12-02",
+      "contributor": "David D'Atille",
+      "bottle": "Woodford Reserve Double Oaked Bourbon",
+      "bottleShort": "Woodford Double Oaked",
+      "style": "Kentucky Straight Bourbon",
+      "distillery": "Woodford Reserve Distillery",
+      "location": "Versailles, Kentucky",
+      "region": "Kentucky",
+      "country": "United States",
+      "lat": 38.1144,
+      "lng": -84.7407,
+      "theme": "kentucky",
+      "hasNotes": true,
+      "noteSource": "contributor",
+      "notes": [
+        {
+          "type": "p",
+          "text": "David hasn't even cracked a bottle of this yet — he outsourced the scouting report to an actual Kentuckian family and trusted the locals. Their verdict: run Woodford Reserve through a second heavily toasted, lightly charred barrel until it turns into liquid crème brûlée, maple fudge, and roasted hazelnut. If it's a hit, David takes full credit; if not, we blame him anyway."
+        }
+      ],
+      "bottlePhoto": "img/bottles/day02-woodford.jpg",
+      "bottlePhotoAlt": "Bottle of Woodford Reserve Double Oaked Bourbon",
+      "specs": {
+        "strength": "90.4 proof · 45.2% ABV",
+        "age": "No age statement",
+        "cask": "Double oaked: second toasted, lightly charred new oak barrel"
+      },
+      "specsSource": "bottle label + producer",
+      "distilleryNote": "Woodford Reserve is made at the restored Labrot & Graham Distillery in Versailles, Kentucky, a historic limestone distillery on Glenn’s Creek where distilling dates back to 1812. Its water is naturally filtered through the local limestone, which suits a bourbon that has been the Official Bourbon of the Kentucky Derby since 1999.",
+      "image": "img/illustrations/day02-woodford-derby.jpg",
+      "imageAlt": "Two Kentucky Derby racehorses and their jockeys thundering past a stone distillery at sunset, kicking up toasted marshmallows, caramel and chocolate",
+      "imagePosition": "center 24%"
     },
     {
       "day": 3,
       "locked": true,
-      "unlockDate": "2026-12-03"
+      "unlockDate": "2026-12-03",
+      "contributor": "Reza Zarebidaky"
     },
     {
       "day": 4,
