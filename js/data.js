@@ -49,7 +49,8 @@ window.WHISKY_ADVENT = {
     {
       "day": 2,
       "locked": true,
-      "unlockDate": "2026-12-02"
+      "unlockDate": "2026-12-02",
+      "contributor": "David D'Atille"
     },
     {
       "day": 3,

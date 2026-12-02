@@ -24,6 +24,7 @@
   const replayBtn = $("replay");
 
   let mysteryLayer;
+  let mysteryLatLng = null;
   let map, pathGlow, pathDash, markersLayer, sleighMarker;
   let pathLatLngs = [];
   let animFrame = null;
@@ -57,8 +58,17 @@
     return p.day;
   }
 
+  /* Unlocked day implied by the visitor's clock, using the noon-PT rule. */
+  function clientUnlockedDay(now) {
+    const p = laParts(now || new Date());
+    if (p.year < YEAR || (p.year === YEAR && p.month < 12)) return 0;
+    if (p.year > YEAR || p.month !== 12 || p.day > 24) return 24;
+    const day = p.hour >= 12 ? p.day : p.day - 1;
+    return day < 1 ? 0 : day;
+  }
+
   function clientAhead(now) {
-    return clientDay(now) > BUILD_MAX_DAY;
+    return clientUnlockedDay(now) > BUILD_MAX_DAY;
   }
 
   function isUnlocked(day) {
@@ -69,7 +79,7 @@
   function nextUnlock() {
     if (BUILD_MAX_DAY >= 24) return null;
     const nextDay = BUILD_MAX_DAY + 1;
-    const iso = `${YEAR}-12-${String(nextDay).padStart(2, "0")}T00:00:00`;
+    const iso = `${YEAR}-12-${String(nextDay).padStart(2, "0")}T12:00:00`;
     return { day: nextDay, at: wallTimeInZone(iso, TZ) };
   }
 
@@ -166,10 +176,15 @@
 
     doorsEl.innerHTML = BOTTLES.map((b) => {
       if (b.locked) {
-        return `<div class="door-slot" data-day="${b.day}"><button class="door is-locked" type="button" disabled data-day="${b.day}" aria-label="Day ${b.day} locked until ${formatUnlockDate(b.day)}">
+        const hint = b.contributor
+          ? `<span class="up-next">Up next · ${escapeHtml(b.contributor)}</span>`
+          : "";
+        const hintLabel = b.contributor ? `, up next from ${escapeHtml(b.contributor)}` : "";
+        return `<div class="door-slot" data-day="${b.day}"><button class="door is-locked${b.contributor ? " is-up-next" : ""}" type="button" disabled data-day="${b.day}" aria-label="Day ${b.day} locked until ${formatUnlockDate(b.day)}${hintLabel}">
           <span class="door-face">
             <span class="wax">${b.day}<small>sealed</small></span>
             <span class="unlocks">Unlocks ${formatUnlockDate(b.day)}</span>
+            ${hint}
           </span>
         </button></div>`;
       }
@@ -237,7 +252,7 @@
       t.setAttribute("role", "status");
       document.body.appendChild(t);
     }
-    t.innerHTML = `Sealed until <b>${formatUnlockDate(day)}</b>, midnight Pacific. <button type="button" class="peek">Sneak a peek?</button>`;
+    t.innerHTML = `Sealed until <b>${formatUnlockDate(day)}</b>, noon Pacific. <button type="button" class="peek">Sneak a peek?</button>`;
     t.classList.add("visible");
     t.querySelector(".peek").addEventListener("click", () => {
       t.classList.remove("visible");
@@ -329,6 +344,7 @@
             <div class="modal-actions">
               <button class="btn" type="button" id="show-on-map">Show on map</button>
               <button class="btn ghost" type="button" data-close>Close</button>
+              <button class="btn subtle" type="button" id="copy-link">Copy link</button>
             </div>
           </div>
         </div>
@@ -342,19 +358,162 @@
       closeModal();
       showOnMap(b.day);
     });
+    $("copy-link").addEventListener("click", (e) => copyDayLink(b.day, e.currentTarget));
+    bindLightbox(b);
+    setDayHash(b.day);
   }
 
-  function closeModal() {
+  function bindLightbox(b) {
+    const portrait = modalEl.querySelector(".bottle-frame img");
+    if (portrait) {
+      portrait.classList.add("zoomable");
+      portrait.setAttribute("role", "button");
+      portrait.setAttribute("tabindex", "0");
+      portrait.setAttribute("aria-label", "View full-size bottle photo");
+      const open = (e) => { e.stopPropagation(); openLightbox(portrait.src, portrait.alt); };
+      portrait.addEventListener("click", open);
+      portrait.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(e); }
+      });
+    }
+    const hero = modalEl.querySelector(".modal-hero");
+    if (b.image && hero) {
+      hero.classList.add("is-zoomable");
+      hero.setAttribute("role", "button");
+      hero.setAttribute("tabindex", "0");
+      hero.setAttribute("aria-label", "View full-size illustration");
+      const open = () => openLightbox(b.image, b.imageAlt || ("Illustration for " + b.bottle));
+      hero.addEventListener("click", open);
+      hero.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
+      });
+    }
+  }
+
+  function ensureLightbox() {
+    let lb = $("lightbox");
+    if (lb) return lb;
+    lb = document.createElement("div");
+    lb.id = "lightbox";
+    lb.className = "lightbox";
+    lb.hidden = true;
+    lb.setAttribute("role", "dialog");
+    lb.setAttribute("aria-modal", "true");
+    lb.setAttribute("aria-label", "Full-size image");
+    lb.innerHTML = `<button type="button" class="lightbox-close" data-lightbox-close aria-label="Close image">×</button><img alt="">`;
+    lb.addEventListener("click", (e) => {
+      if (e.target === lb || e.target.closest("[data-lightbox-close]")) closeLightbox();
+    });
+    document.body.appendChild(lb);
+    return lb;
+  }
+
+  function openLightbox(src, alt) {
+    if (!src) return;
+    const lb = ensureLightbox();
+    const img = lb.querySelector("img");
+    img.src = src;
+    img.alt = alt || "";
+    lb.hidden = false;
+    lb.querySelector(".lightbox-close").focus();
+  }
+
+  function closeLightbox() {
+    const lb = $("lightbox");
+    if (!lb || lb.hidden) return;
+    lb.hidden = true;
+    const img = lb.querySelector("img");
+    if (img) { img.removeAttribute("src"); img.alt = ""; }
+  }
+
+  function isLightboxOpen() {
+    const lb = $("lightbox");
+    return !!(lb && !lb.hidden);
+  }
+
+  let syncingHash = false;
+
+  function setDayHash(day) {
+    const want = "#day-" + day;
+    if (location.hash === want) return;
+    syncingHash = true;
+    try {
+      const u = new URL(location.href);
+      u.searchParams.delete("day");
+      history.replaceState(null, "", u.pathname + u.search + want);
+    } catch (_) {
+      location.hash = want;
+    }
+    syncingHash = false;
+  }
+
+  function clearDayHash() {
+    const q = (() => { try { return new URLSearchParams(location.search); } catch (_) { return new URLSearchParams(); } })();
+    if (!/^#day-?\d+/i.test(location.hash) && !q.has("day")) return;
+    syncingHash = true;
+    try {
+      const u = new URL(location.href);
+      u.searchParams.delete("day");
+      history.replaceState(null, "", u.pathname + u.search);
+    } catch (_) {
+      location.hash = "";
+    }
+    syncingHash = false;
+  }
+
+  function shareUrlFor(day) {
+    try {
+      const u = new URL(location.href);
+      u.searchParams.delete("day");
+      u.hash = "day-" + day;
+      return u.toString();
+    } catch (_) {
+      return "#day-" + day;
+    }
+  }
+
+  function copyDayLink(day, btn) {
+    const url = shareUrlFor(day);
+    const label = btn ? btn.textContent : "";
+    const done = () => {
+      if (btn) {
+        btn.textContent = "Copied";
+        setTimeout(() => { btn.textContent = label; }, 1600);
+      }
+    };
+    const fallback = () => {
+      const ta = document.createElement("textarea");
+      ta.value = url;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { if (document.execCommand("copy")) done(); } catch (_) {}
+      ta.remove();
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(url).then(done).catch(fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function closeModal(keepHash) {
+    closeLightbox();
     modalRoot.hidden = true;
     modalEl.innerHTML = "";
     document.body.style.overflow = "";
+    if (!keepHash) clearDayHash();
   }
 
   modalRoot.addEventListener("click", (e) => {
     if (e.target === modalRoot) closeModal();
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !modalRoot.hidden) closeModal();
+    if (e.key !== "Escape") return;
+    if (isLightboxOpen()) { closeLightbox(); return; }
+    if (!modalRoot.hidden) closeModal();
   });
 
   /* ---------- map ---------- */
@@ -473,10 +632,13 @@
       const dash = L.polyline([[last.lat, last.lng], fake], { color: "#e0b25a", weight: 2, opacity: 0.55, dashArray: "3 9", lineCap: "round" });
       const q = L.marker(fake, {
         icon: L.divIcon({ className: "", html: `<div class="pin mystery"><span>?</span></div>`, iconSize: [28, 28], iconAnchor: [14, 26] }),
-        title: "Next stop: classified until midnight PT",
+        title: "Next stop: classified until noon PT",
         keyboard: false,
-      }).bindTooltip("Next stop classified until midnight PT", { direction: "top", offset: [0, -10] });
+      }).bindTooltip("Next stop classified until noon PT", { direction: "top", offset: [0, -10] });
       mysteryLayer = L.layerGroup([dash, q]).addTo(map);
+      mysteryLatLng = fake;
+    } else {
+      mysteryLatLng = null;
     }
 
     if (sleighMarker) map.removeLayer(sleighMarker);
@@ -487,7 +649,10 @@
     if (list.length === 0) {
       map.setView([HOME.lat, HOME.lng], 4);
     } else {
-      map.fitBounds(L.latLngBounds(stops.map((b) => [b.lat, b.lng])), { padding: [48, 48], maxZoom: 4.5 });
+      const boundPts = stops.map((b) => [b.lat, b.lng]);
+      if (mysteryLatLng) boundPts.push(mysteryLatLng);
+      const pad = window.innerWidth < 640 ? [28, 24] : [48, 48];
+      map.fitBounds(L.latLngBounds(boundPts), { padding: pad, maxZoom: 4.5 });
     }
 
     replayBtn.disabled = list.length < 1;
@@ -574,7 +739,7 @@
     const nxt = nextUnlock();
     let ms = nxt.at - now;
     if (ms <= 0) {
-      countdownEl.innerHTML = `Day ${nxt.day} is being unsealed — the elves redeploy shortly after midnight. <b>Refresh in a minute.</b>`;
+      countdownEl.innerHTML = `Day ${nxt.day} is being unsealed — the elves redeploy shortly after noon. <b>Refresh in a minute.</b>`;
       return;
     }
     const s = Math.floor(ms / 1000);
@@ -585,7 +750,7 @@
     const bits = [];
     if (d) bits.push(`${d}d`);
     bits.push(`${h}h`, `${m}m`, `${sec}s`);
-    countdownEl.innerHTML = `Day ${nxt.day} unlocks in <b>${bits.join(" ")}</b> <span>(midnight, California time)</span>`;
+    countdownEl.innerHTML = `Day ${nxt.day} unlocks in <b>${bits.join(" ")}</b> <span>(noon, California time)</span>`;
   }
 
   /* ---------- snow ---------- */
@@ -669,9 +834,9 @@
             <p class="credit">Brought by <b>The Honor System</b> · Lynchburg, TN (Decoy Vault)</p>
             <div class="badge-row" style="margin:-0.3rem 0 1rem"><span class="chip">Tamper-evident</span><span class="chip">Zero real whisky</span></div>
             <div class="notes">
-              <p>A bold, unmistakable aroma of <code>localStorage.setItem('cheat', true)</code> and clock-skewing ambition. Palate opens with notes of inspected DOM elements, burnt rubber, and lukewarm dorm-room cola, finishing with a lingering hint of “nice try — come back at midnight PT for the real dram.”</p>
+              <p>A bold, unmistakable aroma of <code>localStorage.setItem('cheat', true)</code> and clock-skewing ambition. Palate opens with notes of inspected DOM elements, burnt rubber, and lukewarm dorm-room cola, finishing with a lingering hint of “nice try — come back at noon PT for the real dram.”</p>
               <div class="funfact"><strong>Incident report.</strong> ${escapeHtml((reason || "Unspecified shenanigans").replace(/[.\s]+$/, ""))}. ${taunts[Math.min(decoyShown, taunts.length) - 1]}</div>
-              <p class="decoy-fine">The real Day ${n} is not in this page, this bundle, or this repo. It does not exist yet. (If you’re genuinely not cheating and your tab is stale after midnight PT, just refresh.)</p>
+              <p class="decoy-fine">The real Day ${n} is not in this page, this bundle, or this repo. It does not exist yet. (If you’re genuinely not cheating and your tab is stale after noon PT, just refresh.)</p>
             </div>
             <div class="modal-actions">
               <button class="btn ghost" type="button" data-close>Fine. I'll wait.</button>
@@ -710,20 +875,37 @@
     set(v) { triggerDecoy(honeypotDay(), "Assigned window.PREVIEW_MODE = " + String(v)); },
   });
 
-  const CHEAT_PARAMS = ["preview", "unlock", "unlockall", "admin", "debug", "day", "host", "all", "cheat", "dev", "test", "god", "secret", "open", "door", "reveal", "spoil", "spoilers"];
+  const CHEAT_PARAMS = ["preview", "unlock", "unlockall", "admin", "debug", "host", "all", "cheat", "dev", "test", "god", "secret", "open", "door", "reveal", "spoil", "spoilers"];
+  function requestedDay() {
+    const q = new URLSearchParams(location.search);
+    if (q.has("day")) {
+      const raw = q.get("day");
+      const n = Math.floor(+raw);
+      return { day: n, via: "query", raw: raw };
+    }
+    const m = /^#day-?(\d{1,2})$/i.exec(location.hash);
+    if (m) return { day: +m[1], via: "hash", raw: location.hash };
+    return null;
+  }
   function checkUrl(initial) {
+    if (syncingHash) return;
     const q = new URLSearchParams(location.search);
     for (const [k, v] of q.entries()) {
       if (CHEAT_PARAMS.includes(k.toLowerCase())) {
-        const dayArg = k.toLowerCase() === "day" ? v : (q.get("day") || "");
-        return triggerDecoy(honeypotDay(dayArg), "Query string tampering: ?" + k + "=" + v);
+        return triggerDecoy(honeypotDay(q.get("day") || v), "Query string tampering: ?" + k + "=" + v);
       }
     }
-    const m = /^#day-?(\d{1,2})$/i.exec(location.hash);
-    if (m) {
-      const d = +m[1];
-      if (isUnlocked(d)) openModal(d);
-      else triggerDecoy(honeypotDay(d), "Hash fragment tampering: " + location.hash);
+    const req = requestedDay();
+    if (!req) {
+      if (!initial && !modalRoot.hidden && !modalEl.classList.contains("theme-decoy")) closeModal(true);
+      return;
+    }
+    if (isUnlocked(req.day)) openModal(req.day);
+    else {
+      const reason = req.via === "query"
+        ? "Query string tampering: ?day=" + req.raw
+        : "Hash fragment tampering: " + location.hash;
+      triggerDecoy(honeypotDay(req.day), reason);
     }
   }
   window.addEventListener("hashchange", () => checkUrl(false));
