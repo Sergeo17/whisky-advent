@@ -38,7 +38,13 @@ window.WHISKY_ADVENT = {
         }
       ],
       "bottlePhoto": "img/bottles/day01-nulu.jpg",
-      "bottlePhotoAlt": "Bottle of Nulu Rye, photographed by Joe Norat"
+      "bottlePhotoAlt": "Bottle of Nulu Rye",
+      "specs": {
+        "strength": "120.4 proof · 60.2% ABV",
+        "age": "6.5 years",
+        "cask": "Finished with toasted French oak staves"
+      },
+      "specsSource": "bottle label"
     },
     {
       "day": 2,

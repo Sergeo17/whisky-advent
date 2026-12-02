@@ -11,6 +11,9 @@
   const YEAR = DATA.year;
   const BUILD_MAX_DAY = DATA.buildMaxDay;
 
+  /* Home Base / launch origin: every flight starts here. Leg 1 = HQ -> Day 1, then Day 1 -> Day 2 -> ... */
+  const HOME = { lat: 37.4419, lng: -122.143, name: "Palo Alto, CA", label: "Palo Alto, CA (HQ)" };
+
   const $ = (id) => document.getElementById(id);
   const doorsEl = $("doors");
   const statsEl = $("stats");
@@ -131,9 +134,15 @@
     return BOTTLES.filter((b) => !b.locked);
   }
 
+  /* Full flight route: Home Base first, then every visited stop in day order. */
+  function routeStops(list) {
+    return list.length ? [HOME].concat(list) : [];
+  }
+
   function routeMiles(list) {
+    const stops = routeStops(list);
     let m = 0;
-    for (let i = 1; i < list.length; i++) m += haversineMiles(list[i - 1], list[i]);
+    for (let i = 1; i < stops.length; i++) m += haversineMiles(stops[i - 1], stops[i]);
     return m;
   }
 
@@ -271,6 +280,20 @@
     }).join("");
   }
 
+  /* Understated bottle facts (strength, age, casks...) -- only values we could verify; empty ones are skipped. */
+  function renderSpecs(b) {
+    const sp = b.specs || {};
+    const rows = [
+      ["Strength", sp.strength],
+      ["Age", sp.age],
+      ["Cask / Finish", sp.cask],
+      ["Style", b.style],
+      ["Distillery", b.distillery && b.location ? b.distillery + " · " + b.location : b.distillery],
+    ].filter((r) => r[1]);
+    if (!rows.length) return "";
+    return `<dl class="specs" aria-label="Bottle facts">${rows.map((r) => `<div><dt>${escapeHtml(r[0])}</dt><dd>${escapeHtml(r[1])}</dd></div>`).join("")}</dl>`;
+  }
+
   function badgeHtml(b) {
     return (b.badges || []).map((t) => `<span class="chip">${escapeHtml(t)}</span>`).join("");
   }
@@ -285,7 +308,6 @@
     const portrait = b.bottlePhoto
       ? `<figure class="bottle-frame">
             <img src="${escapeHtml(b.bottlePhoto)}" alt="${escapeHtml(b.bottlePhotoAlt || "Bottle of " + b.bottle)}" width="800" height="1200">
-            <figcaption>Photographed by Joe Norat</figcaption>
           </figure>`
       : "";
     modalEl.innerHTML = `
@@ -299,9 +321,10 @@
         <div class="modal-split">
           ${portrait}
           <div class="modal-copy">
-            <p class="credit">Brought by <b>${escapeHtml(b.contributor)}</b> · ${escapeHtml(b.location)}${b.region && b.region !== b.country ? " · " + escapeHtml(b.region) : ""}</p>
+            <p class="credit">Brought by <b>${escapeHtml(b.contributor)}</b> · ${escapeHtml(b.location)}${b.region && b.region !== b.country && !String(b.location).includes(b.region) ? " · " + escapeHtml(b.region) : ""}</p>
             <div class="badge-row" style="margin:-0.3rem 0 1rem">${badgeHtml(b)}</div>
             <div class="notes">${renderNotes(b)}</div>
+            ${renderSpecs(b)}
             ${b.aside ? `<div class="aside">${escapeHtml(b.aside)}</div>` : ""}
             <div class="modal-actions">
               <button class="btn" type="button" id="show-on-map">Show on map</button>
@@ -343,6 +366,27 @@
       iconAnchor: [14, 26],
       popupAnchor: [0, -26],
     });
+  }
+
+  function homeIcon() {
+    return L.divIcon({
+      className: "",
+      html: `<div class="hq-pin" aria-hidden="true"><span class="hq-star">★</span><span class="hq-tag">HQ</span></div>`,
+      iconSize: [44, 44],
+      iconAnchor: [22, 22],
+      popupAnchor: [0, -22],
+    });
+  }
+
+  function fmtMiles(m) { return Math.round(m).toLocaleString(); }
+
+  function homePopupHtml(list) {
+    const first = list[0];
+    const leg = first
+      ? `<div class="hq-leg">Leg 1 · ${escapeHtml(HOME.name)} → Day 1 (${escapeHtml(first.location)}) · <b>${fmtMiles(haversineMiles(HOME, first))} mi</b></div>`
+      : "";
+    return `<div class="hq-pop"><div class="hq-kicker">Home Base</div><div class="hq-title">${escapeHtml(HOME.label)}</div>` +
+      `<div class="hq-sub">Santa’s launch pad. Every flight departs from here.</div>${leg}</div>`;
   }
 
   function sleighIcon() {
@@ -391,7 +435,8 @@
     if (pathGlow) { map.removeLayer(pathGlow); pathGlow = null; }
     if (pathDash) { map.removeLayer(pathDash); pathDash = null; }
 
-    pathLatLngs = buildPath(list);
+    const stops = routeStops(list);
+    pathLatLngs = buildPath(stops);
     if (pathLatLngs.length > 1) {
       pathGlow = L.polyline(pathLatLngs, {
         color: "#f0d08a",
@@ -410,6 +455,10 @@
     }
 
     const last = list[list.length - 1];
+    const hq = L.marker([HOME.lat, HOME.lng], { icon: homeIcon(), title: HOME.label, zIndexOffset: 500 });
+    hq.bindTooltip(HOME.label, { direction: "top", offset: [0, -16] });
+    hq.bindPopup(homePopupHtml(list), { className: "hq-popup", offset: [0, -8] });
+    markersLayer.addLayer(hq);
     list.forEach((b) => {
       const m = L.marker([b.lat, b.lng], { icon: pinIcon(b.day, last && b.day === last.day), title: `Day ${b.day}: ${b.bottle}` });
       m.on("click", () => openModal(b.day));
@@ -436,14 +485,12 @@
     }
 
     if (list.length === 0) {
-      map.setView([30, 10], 2);
-    } else if (list.length === 1) {
-      map.setView([list[0].lat, list[0].lng], 4);
+      map.setView([HOME.lat, HOME.lng], 4);
     } else {
-      map.fitBounds(L.latLngBounds(list.map((b) => [b.lat, b.lng])), { padding: [36, 36], maxZoom: 4.5 });
+      map.fitBounds(L.latLngBounds(stops.map((b) => [b.lat, b.lng])), { padding: [48, 48], maxZoom: 4.5 });
     }
 
-    replayBtn.disabled = list.length < 2;
+    replayBtn.disabled = list.length < 1;
     setTimeout(() => { if (map) map.invalidateSize(); }, 250);
   }
 
@@ -472,7 +519,7 @@
   function replayRoute() {
     if (animFrame) cancelAnimationFrame(animFrame);
     const list = visitedBottles();
-    const pts = pathLatLngs.length > 1 ? pathLatLngs : buildPath(list);
+    const pts = pathLatLngs.length > 1 ? pathLatLngs : buildPath(routeStops(list));
     if (pts.length < 2 || !sleighMarker) return;
     replayBtn.disabled = true;
     const miles = routeMiles(list);

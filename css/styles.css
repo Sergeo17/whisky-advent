@@ -712,3 +712,61 @@ a { color: var(--gold); }
 .pin.mystery { background: rgba(26,14,10,0.85); }
 .pin.mystery span { color: #f0d08a; font-weight: 700; font-size: 15px; }
 
+/* ---------- Home Base: Palo Alto, CA (HQ) ---------- */
+.hq-pin {
+  position: relative;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  background: radial-gradient(circle at 35% 30%, #f6dd9e, #c98a2e 70%);
+  border: 2px solid #fff8e8;
+  box-shadow: 0 0 0 5px rgba(224,178,90,0.22), 0 0 18px rgba(240,208,138,0.55), 0 6px 14px rgba(0,0,0,0.5);
+}
+.hq-pin .hq-star { font-size: 20px; line-height: 1; color: #2a1610; margin-top: -4px; }
+.hq-pin .hq-tag {
+  position: absolute; bottom: 4px; left: 0; right: 0;
+  text-align: center; font-size: 8px; font-weight: 800; letter-spacing: 0.14em;
+  color: #2a1610; font-family: var(--font-ui);
+}
+.hq-popup .leaflet-popup-content-wrapper {
+  background: #1e1310; color: var(--cream);
+  border: 1px solid rgba(224,178,90,0.5); border-radius: 12px;
+  box-shadow: 0 14px 40px rgba(0,0,0,0.55);
+}
+.hq-popup .leaflet-popup-tip { background: #1e1310; }
+.hq-popup .leaflet-popup-content { margin: 0.8rem 1rem; font-family: var(--font-ui); min-width: 190px; }
+.hq-pop .hq-kicker { font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase; color: #e0b25a; }
+.hq-pop .hq-title { font-family: var(--font-display, Georgia, serif); font-size: 1.15rem; font-weight: 600; margin: 0.15rem 0 0.3rem; color: #f4efe2; }
+.hq-pop .hq-sub { font-size: 0.8rem; color: var(--cream-dim, #bba890); }
+.hq-pop .hq-leg { margin-top: 0.5rem; padding-top: 0.45rem; border-top: 1px solid rgba(224,178,90,0.25); font-size: 0.78rem; color: #f0d08a; }
+.hq-pop .hq-leg b { color: #fff3d0; }
+
+/* ---------- Bottle facts (understated spec grid in the modal) ---------- */
+.specs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.55rem 1.1rem;
+  margin: 1.3rem 0 1.2rem;
+  padding: 0.85rem 0 0;
+  border-top: 1px solid rgba(224,178,90,0.14);
+}
+.specs > div { min-width: 0; }
+.specs dt {
+  font-family: var(--font-ui);
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(187,168,144,0.62);
+  margin: 0 0 0.12rem;
+}
+.specs dd {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  line-height: 1.35;
+  color: rgba(244,239,226,0.68);
+}
+
+/* Keep Leaflet's internal z-indexes (panes 400-700, controls 1000) beneath the modal / toast / banner. */
+.map-shell { isolation: isolate; z-index: 0; }
