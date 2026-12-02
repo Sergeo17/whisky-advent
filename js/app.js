@@ -274,6 +274,14 @@
   }
 
   /* Understated bottle facts (strength, age, casks...) -- only values we could verify; empty ones are skipped. */
+  function renderDistillery(b) {
+    if (!b.distilleryNote) return "";
+    return `<aside class="about-distillery" aria-label="About the distillery">
+      <h4 class="about-title">About the Distillery</h4>
+      <p>${escapeHtml(b.distilleryNote)}</p>
+    </aside>`;
+  }
+
   function renderSpecs(b) {
     const sp = b.specs || {};
     const rows = [
@@ -295,7 +303,7 @@
     const b = BOTTLES.find((x) => x.day === day);
     if (!b || b.locked) return;
     const heroStyle = b.image
-      ? `style="background-image:url('${b.image}')"`
+      ? `style="background-image:url('${b.image}')${/^[a-z0-9% ]{1,24}$/i.test(b.imagePosition || "") ? ";background-position:" + b.imagePosition : ""}"`
       : "";
     modalEl.className = "modal theme-" + b.theme;
     const portrait = b.bottlePhoto
@@ -317,6 +325,7 @@
             <p class="credit">Brought by <b>${escapeHtml(b.contributor)}</b> · ${escapeHtml(b.location)}${b.region && b.region !== b.country && !String(b.location).includes(b.region) ? " · " + escapeHtml(b.region) : ""}</p>
             <div class="badge-row" style="margin:-0.3rem 0 1rem">${badgeHtml(b)}</div>
             <div class="notes">${renderNotes(b)}</div>
+            ${renderDistillery(b)}
             ${renderSpecs(b)}
             ${reactionsShell(b.day)}
             ${b.aside ? `<div class="aside">${escapeHtml(b.aside)}</div>` : ""}

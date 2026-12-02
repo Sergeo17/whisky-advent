@@ -27,6 +27,7 @@ window.WHISKY_ADVENT = {
         "The only rye of the calendar"
       ],
       "hasNotes": true,
+      "noteSource": "contributor",
       "notes": [
         {
           "type": "p",
@@ -44,7 +45,8 @@ window.WHISKY_ADVENT = {
         "age": "6.5 years",
         "cask": "Finished with toasted French oak staves"
       },
-      "specsSource": "bottle label"
+      "specsSource": "bottle label",
+      "distilleryNote": "NULU Whiskey comes from PCS Distilling Co., a family-owned distillery at 436 Baxter Avenue in Louisville. “NuLu” is shorthand for “New Louisville,” the East Market Street arts-and-dining district it calls home. The NULU whiskeys are hand-selected barrels, which is how this rye ended up in your glass."
     },
     {
       "day": 2,
