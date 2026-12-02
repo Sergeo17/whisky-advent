@@ -27,6 +27,11 @@
   let map, pathGlow, pathDash, markersLayer, sleighMarker;
   let pathLatLngs = [];
   let animFrame = null;
+  let mapFocus = "hop";       // "hop" | "full"
+  let focusedDay = null;      // day number for hop focus (defaults to latest unlocked)
+  let mapViewReady = false;
+  const hopBtn = $("focus-hop");
+  const fullBtn = $("focus-full");
 
   /* ---------- date (America/Los_Angeles) ---------- */
   function laParts(date) {
@@ -132,6 +137,99 @@
     let m = 0;
     for (let i = 1; i < stops.length; i++) m += haversineMiles(stops[i - 1], stops[i]);
     return m;
+  }
+
+  /* Keep a polyline's longitudes continuous so transpacific hops don't wrap the wrong way. */
+  function unwrapLngs(pts, startLng) {
+    let prev = startLng != null ? startLng : (pts[0] && pts[0].lng);
+    return pts.map((p) => {
+      let lng = p.lng;
+      if (typeof lng !== "number") lng = p[1];
+      const lat = typeof p.lat === "number" ? p.lat : p[0];
+      while (lng - prev > 180) lng -= 360;
+      while (prev - lng > 180) lng += 360;
+      prev = lng;
+      return [lat, lng];
+    });
+  }
+
+  function hopEndpoints(day, list) {
+    list = list || visitedBottles();
+    const cur = (day && list.find((b) => b.day === day)) || list[list.length - 1];
+    if (!cur) return null;
+    const prev = list.filter((b) => b.day < cur.day).pop();
+    return { from: prev || HOME, to: cur };
+  }
+
+  function hopBounds(from, to) {
+    const raw = greatCircle(from, to, 24);
+    const ll = unwrapLngs(raw, from.lng);
+    let bounds = L.latLngBounds(ll);
+    /* Minimum span of ~1.8° (~125 mi) so a 50-mile Kentucky hop still shows
+       both pins, labels, and the arc without dropping to street level. */
+    const minDeg = 1.15;
+    const sw = bounds.getSouthWest(), ne = bounds.getNorthEast();
+    const dlat = ne.lat - sw.lat, dlng = ne.lng - sw.lng;
+    if (dlat < minDeg) {
+      const mid = (ne.lat + sw.lat) / 2;
+      bounds.extend([mid - minDeg / 2, sw.lng]);
+      bounds.extend([mid + minDeg / 2, ne.lng]);
+    }
+    if (Math.abs(dlng) < minDeg) {
+      const mid = (ne.lng + sw.lng) / 2;
+      bounds.extend([sw.lat, mid - minDeg / 2]);
+      bounds.extend([ne.lat, mid + minDeg / 2]);
+    }
+    return bounds;
+  }
+
+  function hopPad() {
+    return window.innerWidth < 640 ? [36, 36] : [56, 64];
+  }
+
+  function updateMapTools() {
+    const hopOn = mapFocus === "hop";
+    if (hopBtn) {
+      hopBtn.classList.toggle("is-active", hopOn);
+      hopBtn.setAttribute("aria-pressed", hopOn ? "true" : "false");
+    }
+    if (fullBtn) {
+      fullBtn.classList.toggle("is-active", !hopOn);
+      fullBtn.setAttribute("aria-pressed", hopOn ? "false" : "true");
+    }
+  }
+
+  function fitHop(day, opts) {
+    if (!map) return;
+    const hop = hopEndpoints(day);
+    if (!hop) return;
+    mapFocus = "hop";
+    focusedDay = hop.to.day;
+    const bounds = hopBounds(hop.from, hop.to);
+    const animate = !opts || opts.animate !== false;
+    const args = { padding: hopPad(), maxZoom: 9, duration: 0.85, animate: animate };
+    if (animate) map.flyToBounds(bounds, args);
+    else map.fitBounds(bounds, args);
+    updateMapTools();
+  }
+
+  function fitFullRoute(opts) {
+    if (!map) return;
+    const list = visitedBottles();
+    mapFocus = "full";
+    const animate = !opts || opts.animate !== false;
+    if (!list.length) {
+      map.setView([HOME.lat, HOME.lng], 4);
+      updateMapTools();
+      return;
+    }
+    const boundPts = routeStops(list).map((b) => [b.lat, b.lng]);
+    if (mysteryLatLng) boundPts.push(mysteryLatLng);
+    const pad = window.innerWidth < 640 ? [28, 24] : [48, 48];
+    const args = { padding: pad, maxZoom: 4.5, duration: 0.9, animate: animate };
+    if (animate) map.flyToBounds(L.latLngBounds(boundPts), args);
+    else map.fitBounds(L.latLngBounds(boundPts), args);
+    updateMapTools();
   }
 
   /* ---------- render helpers ---------- */
@@ -816,9 +914,11 @@
   function buildPath(list) {
     const pts = [];
     for (let i = 1; i < list.length; i++) {
-      const seg = greatCircle(list[i - 1], list[i], 48);
+      const raw = greatCircle(list[i - 1], list[i], 48);
+      const startLng = pts.length ? pts[pts.length - 1][1] : list[i - 1].lng;
+      const seg = unwrapLngs(raw, startLng);
       if (pts.length) seg.shift();
-      seg.forEach((p) => pts.push([p.lat, p.lng]));
+      seg.forEach((p) => pts.push(p));
     }
     if (list.length === 1) pts.push([list[0].lat, list[0].lng]);
     return pts;
@@ -830,6 +930,8 @@
       worldCopyJump: true,
       scrollWheelZoom: false,
       zoomControl: true,
+      zoomSnap: 0.25,
+      zoomDelta: 0.5,
     });
     L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
       attribution: "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ",
@@ -876,7 +978,7 @@
     markersLayer.addLayer(hq);
     list.forEach((b) => {
       const m = L.marker([b.lat, b.lng], { icon: pinIcon(b.day, last && b.day === last.day), title: `Day ${b.day}: ${b.bottle}` });
-      m.on("click", () => openModal(b.day));
+      m.on("click", () => { fitHop(b.day); openModal(b.day); });
       m.bindTooltip(`Day ${b.day} · ${b.bottleShort}`, { direction: "top", offset: [0, -10] });
       markersLayer.addLayer(m);
     });
@@ -902,16 +1004,22 @@
       sleighMarker = L.marker([last.lat, last.lng], { icon: sleighIcon(), zIndexOffset: 1000 }).addTo(map);
     }
 
-    if (list.length === 0) {
-      map.setView([HOME.lat, HOME.lng], 4);
-    } else {
-      const boundPts = stops.map((b) => [b.lat, b.lng]);
-      if (mysteryLatLng) boundPts.push(mysteryLatLng);
-      const pad = window.innerWidth < 640 ? [28, 24] : [48, 48];
-      map.fitBounds(L.latLngBounds(boundPts), { padding: pad, maxZoom: 4.5 });
-    }
-
     replayBtn.disabled = list.length < 1;
+    if (!mapViewReady) {
+      if (list.length === 0) {
+        map.setView([HOME.lat, HOME.lng], 4);
+        mapFocus = "full";
+        updateMapTools();
+      } else {
+        const last = list[list.length - 1];
+        fitHop(last.day, { animate: false });
+      }
+      mapViewReady = true;
+    } else if (mapFocus === "hop") {
+      fitHop(focusedDay || (list[list.length - 1] && list[list.length - 1].day), { animate: false });
+    } else {
+      fitFullRoute({ animate: false });
+    }
     setTimeout(() => { if (map) map.invalidateSize(); }, 250);
   }
 
@@ -934,7 +1042,7 @@
     const b = BOTTLES.find((x) => x.day === day);
     if (!b || !map) return;
     document.getElementById("tracker").scrollIntoView({ behavior: "smooth", block: "center" });
-    map.flyTo([b.lat, b.lng], 6, { duration: 1.2 });
+    setTimeout(() => fitHop(day), 280);
   }
 
   function replayRoute() {
@@ -982,7 +1090,9 @@
     }
     const first = pts[0];
     sleighMarker.setLatLng(first);
+    mapFocus = "full";
     map.fitBounds(L.latLngBounds(pts), { padding: [36, 36], maxZoom: 4.5 });
+    updateMapTools();
     animFrame = requestAnimationFrame(tick);
   }
 
@@ -1012,10 +1122,17 @@
   }
 
   replayBtn.addEventListener("click", replayRoute);
+  if (hopBtn) hopBtn.addEventListener("click", () => {
+    const list = visitedBottles();
+    const day = focusedDay || (list[list.length - 1] && list[list.length - 1].day);
+    fitHop(day);
+  });
+  if (fullBtn) fullBtn.addEventListener("click", () => fitFullRoute());
   window.addEventListener("resize", () => { if (map) map.invalidateSize(); });
 
   makeSnow();
   renderAll();
+  window.WHISKY_MAP = { fitHop, fitFullRoute, hopEndpoints };
 
   /* ======================================================================
    *  Anti-peek honeypots. Every road leads to the Jack Daniel's decoy.
