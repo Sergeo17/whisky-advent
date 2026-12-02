@@ -1,0 +1,689 @@
+/* 24 Drams — public build.
+ * Only days <= BUILD_MAX_DAY exist in data.js. Future doors are bare {day, locked, unlockDate} stubs.
+ * (Everything below that looks like a cheat code is a honeypot. You've been warned. 🥃)
+ */
+(function () {
+  "use strict";
+
+  const DATA = window.WHISKY_ADVENT;
+  const BOTTLES = DATA.bottles.slice().sort((a, b) => a.day - b.day);
+  const TZ = DATA.timezone;
+  const YEAR = DATA.year;
+  const BUILD_MAX_DAY = DATA.buildMaxDay;
+
+  const $ = (id) => document.getElementById(id);
+  const doorsEl = $("doors");
+  const statsEl = $("stats");
+  const countdownEl = $("countdown");
+  const ctaToday = $("cta-today");
+  const modalRoot = $("modal-root");
+  const modalEl = $("modal");
+  const replayBtn = $("replay");
+
+  let mysteryLayer;
+  let map, pathGlow, pathDash, markersLayer, sleighMarker;
+  let pathLatLngs = [];
+  let animFrame = null;
+
+  /* ---------- date (America/Los_Angeles) ---------- */
+  function laParts(date) {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: TZ,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23",
+    }).formatToParts(date);
+    const g = (t) => +parts.find((p) => p.type === t).value;
+    return { year: g("year"), month: g("month"), day: g("day"), hour: g("hour"), minute: g("minute"), second: g("second") };
+  }
+
+  /* What the published bundle actually contains. */
+  function unlockedDay() {
+    return BUILD_MAX_DAY;
+  }
+
+  /* What the visitor's clock claims (0 = before Dec, 99 = after Dec 24). */
+  function clientDay(now) {
+    const p = laParts(now || new Date());
+    if (p.year < YEAR || (p.year === YEAR && p.month < 12)) return 0;
+    if (p.year > YEAR || p.month !== 12 || p.day > 24) return 99;
+    return p.day;
+  }
+
+  function clientAhead(now) {
+    return clientDay(now) > BUILD_MAX_DAY;
+  }
+
+  function isUnlocked(day) {
+    const b = BOTTLES.find((x) => x.day === day);
+    return !!b && !b.locked;
+  }
+
+  function nextUnlock() {
+    if (BUILD_MAX_DAY >= 24) return null;
+    const nextDay = BUILD_MAX_DAY + 1;
+    const iso = `${YEAR}-12-${String(nextDay).padStart(2, "0")}T00:00:00`;
+    return { day: nextDay, at: wallTimeInZone(iso, TZ) };
+  }
+
+  function wallTimeInZone(isoLocal, zone) {
+    // isoLocal is "YYYY-MM-DDTHH:MM:SS" as it should read on a clock in `zone`
+    const assumeUtc = new Date(isoLocal + "Z");
+    let guess = assumeUtc.getTime();
+    for (let i = 0; i < 6; i++) {
+      const p = laParts(new Date(guess));
+      const got = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+      const wantParts = isoLocal.match(/\d+/g).map(Number);
+      const want = Date.UTC(wantParts[0], wantParts[1] - 1, wantParts[2], wantParts[3], wantParts[4], wantParts[5] || 0);
+      guess += want - got;
+    }
+    return new Date(guess);
+  }
+
+  function formatUnlockDate(day) {
+    const d = new Date(Date.UTC(YEAR, 11, day, 12));
+    return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(d);
+  }
+
+  /* ---------- geo ---------- */
+  function toRad(d) { return (d * Math.PI) / 180; }
+  function toDeg(r) { return (r * 180) / Math.PI; }
+
+  function haversineMiles(a, b) {
+    const R = 3958.7613;
+    const dLat = toRad(b.lat - a.lat);
+    const dLng = toRad(b.lng - a.lng);
+    const s =
+      Math.sin(dLat / 2) ** 2 +
+      Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
+  }
+
+  function greatCircle(a, b, n) {
+    const steps = n || 32;
+    const lat1 = toRad(a.lat), lng1 = toRad(a.lng);
+    const lat2 = toRad(b.lat), lng2 = toRad(b.lng);
+    const d = 2 * Math.asin(Math.sqrt(
+      Math.sin((lat2 - lat1) / 2) ** 2 +
+      Math.cos(lat1) * Math.cos(lat2) * Math.sin((lng2 - lng1) / 2) ** 2
+    ));
+    if (d < 1e-9) return [{ lat: a.lat, lng: a.lng }, { lat: b.lat, lng: b.lng }];
+    const pts = [];
+    for (let i = 0; i <= steps; i++) {
+      const f = i / steps;
+      const A = Math.sin((1 - f) * d) / Math.sin(d);
+      const B = Math.sin(f * d) / Math.sin(d);
+      const x = A * Math.cos(lat1) * Math.cos(lng1) + B * Math.cos(lat2) * Math.cos(lng2);
+      const y = A * Math.cos(lat1) * Math.sin(lng1) + B * Math.cos(lat2) * Math.sin(lng2);
+      const z = A * Math.sin(lat1) + B * Math.sin(lat2);
+      const lat = Math.atan2(z, Math.sqrt(x * x + y * y));
+      const lng = Math.atan2(y, x);
+      pts.push({ lat: toDeg(lat), lng: toDeg(lng) });
+    }
+    return pts;
+  }
+
+  function visitedBottles() {
+    return BOTTLES.filter((b) => !b.locked);
+  }
+
+  function routeMiles(list) {
+    let m = 0;
+    for (let i = 1; i < list.length; i++) m += haversineMiles(list[i - 1], list[i]);
+    return m;
+  }
+
+  /* ---------- render helpers ---------- */
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function doorArt(b) {
+    if (b.bottlePhoto) return `url("${b.bottlePhoto}")`;
+    if (b.image) return `url("${b.image}")`;
+    return null;
+  }
+
+  function renderDoors(now) {
+    const realDay = BUILD_MAX_DAY;
+
+    doorsEl.innerHTML = BOTTLES.map((b) => {
+      if (b.locked) {
+        return `<div class="door-slot" data-day="${b.day}"><button class="door is-locked" type="button" disabled data-day="${b.day}" aria-label="Day ${b.day} locked until ${formatUnlockDate(b.day)}">
+          <span class="door-face">
+            <span class="wax">${b.day}<small>sealed</small></span>
+            <span class="unlocks">Unlocks ${formatUnlockDate(b.day)}</span>
+          </span>
+        </button></div>`;
+      }
+      const isToday = b.day === realDay;
+      const art = doorArt(b);
+      const style = art ? `style="--door-art:${art}"` : "";
+      const id = isToday ? " id=\"today-door\"" : "";
+      const bottleImg = b.bottlePhoto
+        ? `<span class="door-bottle-wrap"><img class="door-bottle" src="${escapeHtml(b.bottlePhoto)}" alt="" width="800" height="1200"></span>`
+        : "";
+      return `<div class="door-slot" data-day="${b.day}"><button class="door is-open theme-${b.theme}${isToday ? " is-today" : ""} ${b.bottlePhoto ? "has-bottle" : ""}" type="button"${id} data-day="${b.day}" aria-label="Day ${b.day}: ${escapeHtml(b.bottle)} from ${escapeHtml(b.contributor)}">
+        <span class="door-face" ${style}>
+          ${bottleImg}
+          <span class="dayno">${b.day}</span>
+          <h3 class="bottle">${escapeHtml(b.bottleShort)}</h3>
+          <div class="meta">${escapeHtml(b.distillery)} · ${escapeHtml(b.country)}</div>
+          <div class="badge-row">
+            <span class="chip">${escapeHtml(b.location)}</span>
+            <span class="chip">${escapeHtml(b.contributor)}</span>
+          </div>
+        </span>
+      </button></div>`;
+    }).join("");
+
+    ctaToday.href = "#today-door";
+    ctaToday.textContent = `Open today’s door — Day ${realDay}`;
+  }
+
+  /* Doors are click-delegated on the container. Locked buttons are `disabled` with pointer-events:none, so
+     clicks land on the slot wrapper; if someone edits the DOM and clicks, we notice. */
+  doorsEl.addEventListener("click", (e) => {
+    const slot = e.target.closest(".door-slot");
+    if (!slot) return;
+    const day = +slot.dataset.day;
+    const b = BOTTLES.find((x) => x.day === day);
+    if (!b) return;
+    if (!b.locked) { openModal(day); return; }
+    const btn = slot.querySelector(".door");
+    const tampered = !btn || btn.disabled === false || !btn.classList.contains("is-locked") || btn.hasAttribute("data-open") || +btn.dataset.day !== day;
+    if (tampered) return triggerDecoy(day, "DOM tampering: a sealed door was pried open in DevTools");
+    if (clientAhead()) return triggerDecoy(day, "Clock skew: your system clock is ahead of the published calendar");
+    const nowMs = Date.now(), quick = lastLockedClick.day === day && nowMs - lastLockedClick.t < 450;
+    lastLockedClick = { day, t: nowMs };
+    if (e.detail >= 2 || quick) return triggerDecoy(day, "Impatient double-clicking on a sealed door");
+    sealedNotice(slot, day);
+  });
+  doorsEl.addEventListener("dblclick", (e) => {
+    const slot = e.target.closest(".door-slot");
+    const day = slot && +slot.dataset.day;
+    const b = day && BOTTLES.find((x) => x.day === day);
+    if (b && b.locked && $("modal-root").hidden) triggerDecoy(day, "Impatient double-clicking on a sealed door");
+  });
+  let lastLockedClick = { day: 0, t: 0 };
+
+  let toastTimer = null;
+  function sealedNotice(slot, day) {
+    slot.classList.remove("shake");
+    void slot.offsetWidth;
+    slot.classList.add("shake");
+    let t = $("seal-toast");
+    if (!t) {
+      t = document.createElement("div");
+      t.id = "seal-toast";
+      t.className = "seal-toast";
+      t.setAttribute("role", "status");
+      document.body.appendChild(t);
+    }
+    t.innerHTML = `Sealed until <b>${formatUnlockDate(day)}</b>, midnight Pacific. <button type="button" class="peek">Sneak a peek?</button>`;
+    t.classList.add("visible");
+    t.querySelector(".peek").addEventListener("click", () => {
+      t.classList.remove("visible");
+      triggerDecoy(day, "Pressed the “Sneak a peek?” button. Of course you did.");
+    });
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("visible"), 4800);
+  }
+
+  function renderNotes(b) {
+    if (!b.hasNotes) {
+      return `<div class="placeholder"><strong>Tasting notes incoming from ${escapeHtml(b.contributor)}!</strong>
+        <p style="margin:0.4rem 0 0">The bottle is on the calendar — ${escapeHtml(b.contributor)}'s notes will land here. Until then, sit with the idea of ${escapeHtml(b.location)} and a glass of ${escapeHtml(b.bottle)}.</p></div>`;
+    }
+    return (b.notes || []).map((n) => {
+      if (n.type === "p") return `<p>${escapeHtml(n.text)}</p>`;
+      if (n.type === "flavors") {
+        return `<div class="flavor-row">${n.items.map((i) => `<span class="flavor">${escapeHtml(i)}</span>`).join("")}</div>`;
+      }
+      if (n.type === "pullquote") {
+        return `<blockquote class="pullquote"><q>${escapeHtml(n.text)}</q><cite>— ${escapeHtml(n.attribution)}</cite></blockquote>`;
+      }
+      if (n.type === "funfact") {
+        return `<div class="funfact"><strong>Fun fact.</strong> ${escapeHtml(n.text)}</div>`;
+      }
+      if (n.type === "tasting") {
+        return `<dl class="tasting">${n.items.map((i) => `<div><dt>${escapeHtml(i.label)}</dt><dd>${escapeHtml(i.text)}</dd></div>`).join("")}</dl>`;
+      }
+      if (n.type === "list") {
+        return `<ul class="note-list">${n.items.map((i) => `<li>${escapeHtml(i)}</li>`).join("")}</ul>`;
+      }
+      if (n.type === "label") return `<p style="margin-bottom:0.35rem"><strong>${escapeHtml(n.text)}</strong></p>`;
+      if (n.type === "compare") {
+        return `<div class="compare"><h4>${escapeHtml(n.title)}</h4><p style="margin:0">${escapeHtml(n.text)}</p></div>`;
+      }
+      if (n.type === "pairs") {
+        return `<p style="margin-bottom:0.4rem"><strong>Pairs with</strong></p><div class="pair-row">${n.items.map((i) => `<span class="pair">${escapeHtml(i)}</span>`).join("")}</div>`;
+      }
+      return "";
+    }).join("");
+  }
+
+  function badgeHtml(b) {
+    return (b.badges || []).map((t) => `<span class="chip">${escapeHtml(t)}</span>`).join("");
+  }
+
+  function openModal(day) {
+    const b = BOTTLES.find((x) => x.day === day);
+    if (!b || b.locked) return;
+    const heroStyle = b.image
+      ? `style="background-image:url('${b.image}')"`
+      : "";
+    modalEl.className = "modal theme-" + b.theme;
+    const portrait = b.bottlePhoto
+      ? `<figure class="bottle-frame">
+            <img src="${escapeHtml(b.bottlePhoto)}" alt="${escapeHtml(b.bottlePhotoAlt || "Bottle of " + b.bottle)}" width="800" height="1200">
+            <figcaption>Photographed by Joe Norat</figcaption>
+          </figure>`
+      : "";
+    modalEl.innerHTML = `
+      <button class="close-x" type="button" id="modal-close" aria-label="Close">×</button>
+      <div class="modal-hero" ${heroStyle}>
+        <div class="modal-kicker">Day ${b.day} · ${formatUnlockDate(b.day)}</div>
+        <h3 id="modal-title">${escapeHtml(b.bottle)}</h3>
+        <div class="modal-sub">${escapeHtml(b.style)} · ${escapeHtml(b.distillery)}</div>
+      </div>
+      <div class="modal-body">
+        <div class="modal-split">
+          ${portrait}
+          <div class="modal-copy">
+            <p class="credit">Brought by <b>${escapeHtml(b.contributor)}</b> · ${escapeHtml(b.location)}${b.region && b.region !== b.country ? " · " + escapeHtml(b.region) : ""}</p>
+            <div class="badge-row" style="margin:-0.3rem 0 1rem">${badgeHtml(b)}</div>
+            <div class="notes">${renderNotes(b)}</div>
+            ${b.aside ? `<div class="aside">${escapeHtml(b.aside)}</div>` : ""}
+            <div class="modal-actions">
+              <button class="btn" type="button" id="show-on-map">Show on map</button>
+              <button class="btn ghost" type="button" data-close>Close</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    modalRoot.hidden = false;
+    document.body.style.overflow = "hidden";
+    modalEl.focus();
+    $("modal-close").addEventListener("click", closeModal);
+    modalEl.querySelector("[data-close]").addEventListener("click", closeModal);
+    $("show-on-map").addEventListener("click", () => {
+      closeModal();
+      showOnMap(b.day);
+    });
+  }
+
+  function closeModal() {
+    modalRoot.hidden = true;
+    modalEl.innerHTML = "";
+    document.body.style.overflow = "";
+  }
+
+  modalRoot.addEventListener("click", (e) => {
+    if (e.target === modalRoot) closeModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !modalRoot.hidden) closeModal();
+  });
+
+  /* ---------- map ---------- */
+  function pinIcon(day, pulse) {
+    return L.divIcon({
+      className: "",
+      html: `<div class="pin${pulse ? " pulse" : ""}"><span>${day}</span></div>`,
+      iconSize: [28, 28],
+      iconAnchor: [14, 26],
+      popupAnchor: [0, -26],
+    });
+  }
+
+  function sleighIcon() {
+    return L.divIcon({
+      className: "",
+      html: `<div class="sleigh-marker" title="Santa">🎅🛷</div>`,
+      iconSize: [36, 36],
+      iconAnchor: [18, 28],
+    });
+  }
+
+  function buildPath(list) {
+    const pts = [];
+    for (let i = 1; i < list.length; i++) {
+      const seg = greatCircle(list[i - 1], list[i], 48);
+      if (pts.length) seg.shift();
+      seg.forEach((p) => pts.push([p.lat, p.lng]));
+    }
+    if (list.length === 1) pts.push([list[0].lat, list[0].lng]);
+    return pts;
+  }
+
+  function ensureMap() {
+    if (map) return;
+    map = L.map("map", {
+      worldCopyJump: true,
+      scrollWheelZoom: false,
+      zoomControl: true,
+    });
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+      attribution: "Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ",
+      maxZoom: 16,
+    }).addTo(map);
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", {
+      maxZoom: 16,
+      opacity: 0.7,
+    }).addTo(map);
+    markersLayer = L.layerGroup().addTo(map);
+    map.setView([30, 10], 2);
+  }
+
+  function renderMap(now) {
+    ensureMap();
+    const list = visitedBottles(now);
+    markersLayer.clearLayers();
+    if (pathGlow) { map.removeLayer(pathGlow); pathGlow = null; }
+    if (pathDash) { map.removeLayer(pathDash); pathDash = null; }
+
+    pathLatLngs = buildPath(list);
+    if (pathLatLngs.length > 1) {
+      pathGlow = L.polyline(pathLatLngs, {
+        color: "#f0d08a",
+        weight: 8,
+        opacity: 0.18,
+        lineCap: "round",
+      }).addTo(map);
+      pathDash = L.polyline(pathLatLngs, {
+        color: "#e0b25a",
+        weight: 3,
+        opacity: 0.95,
+        dashArray: "10 8",
+        lineCap: "round",
+        className: "sleigh-path",
+      }).addTo(map);
+    }
+
+    const last = list[list.length - 1];
+    list.forEach((b) => {
+      const m = L.marker([b.lat, b.lng], { icon: pinIcon(b.day, last && b.day === last.day), title: `Day ${b.day}: ${b.bottle}` });
+      m.on("click", () => openModal(b.day));
+      m.bindTooltip(`Day ${b.day} · ${b.bottleShort}`, { direction: "top", offset: [0, -10] });
+      markersLayer.addLayer(m);
+    });
+
+    if (mysteryLayer) { map.removeLayer(mysteryLayer); mysteryLayer = null; }
+    if (last && BUILD_MAX_DAY < 24) {
+      /* Decorative only: a fixed offset from the last stop, NOT the real next location. */
+      const fake = [Math.max(-60, Math.min(70, last.lat + 7)), last.lng + 14];
+      const dash = L.polyline([[last.lat, last.lng], fake], { color: "#e0b25a", weight: 2, opacity: 0.55, dashArray: "3 9", lineCap: "round" });
+      const q = L.marker(fake, {
+        icon: L.divIcon({ className: "", html: `<div class="pin mystery"><span>?</span></div>`, iconSize: [28, 28], iconAnchor: [14, 26] }),
+        title: "Next stop: classified until midnight PT",
+        keyboard: false,
+      }).bindTooltip("Next stop classified until midnight PT", { direction: "top", offset: [0, -10] });
+      mysteryLayer = L.layerGroup([dash, q]).addTo(map);
+    }
+
+    if (sleighMarker) map.removeLayer(sleighMarker);
+    if (last) {
+      sleighMarker = L.marker([last.lat, last.lng], { icon: sleighIcon(), zIndexOffset: 1000 }).addTo(map);
+    }
+
+    if (list.length === 0) {
+      map.setView([30, 10], 2);
+    } else if (list.length === 1) {
+      map.setView([list[0].lat, list[0].lng], 4);
+    } else {
+      map.fitBounds(L.latLngBounds(list.map((b) => [b.lat, b.lng])), { padding: [36, 36], maxZoom: 4.5 });
+    }
+
+    replayBtn.disabled = list.length < 2;
+    setTimeout(() => { if (map) map.invalidateSize(); }, 250);
+  }
+
+  function renderStats(now) {
+    const list = visitedBottles(now);
+    const miles = routeMiles(list);
+    const km = miles * 1.609344;
+    const countries = new Set(list.map((b) => b.country));
+    const open = list.length;
+        const items = [
+      { n: String(open), l: open === 1 ? "Stop visited" : "Stops visited" },
+      { n: miles ? (miles >= 100 ? Math.round(miles).toLocaleString() : miles.toFixed(0)) : "0", l: "Miles flown" },
+      { n: km ? (km >= 100 ? Math.round(km).toLocaleString() : km.toFixed(0)) : "0", l: "Kilometers" },
+      { n: String(countries.size), l: countries.size === 1 ? "Country" : "Countries" },
+    ];
+    statsEl.innerHTML = items.map((s) => `<div class="stat"><div class="n">${s.n}</div><div class="l">${s.l}</div></div>`).join("");
+  }
+
+  function showOnMap(day) {
+    const b = BOTTLES.find((x) => x.day === day);
+    if (!b || !map) return;
+    document.getElementById("tracker").scrollIntoView({ behavior: "smooth", block: "center" });
+    map.flyTo([b.lat, b.lng], 6, { duration: 1.2 });
+  }
+
+  function replayRoute() {
+    if (animFrame) cancelAnimationFrame(animFrame);
+    const list = visitedBottles();
+    const pts = pathLatLngs.length > 1 ? pathLatLngs : buildPath(list);
+    if (pts.length < 2 || !sleighMarker) return;
+    replayBtn.disabled = true;
+    const miles = routeMiles(list);
+    const duration = Math.min(16000, Math.max(4500, miles * 2.2));
+    const start = performance.now();
+    // precompute cumulative distances along pts
+    const dist = [0];
+    for (let i = 1; i < pts.length; i++) {
+      dist[i] = dist[i - 1] + haversineMiles(
+        { lat: pts[i - 1][0], lng: pts[i - 1][1] },
+        { lat: pts[i][0], lng: pts[i][1] }
+      );
+    }
+    const total = dist[dist.length - 1] || 1;
+
+    function posAt(t) {
+      const d = t * total;
+      let i = 1;
+      while (i < dist.length && dist[i] < d) i++;
+      const a = pts[i - 1], b = pts[i] || pts[i - 1];
+      const span = dist[i] - dist[i - 1] || 1;
+      const f = (d - dist[i - 1]) / span;
+      return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+    }
+
+    function tick(now) {
+      const t = Math.min(1, (now - start) / duration);
+      const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const p = posAt(ease);
+      sleighMarker.setLatLng(p);
+      if (t < 1) {
+        animFrame = requestAnimationFrame(tick);
+      } else {
+        const last = list[list.length - 1];
+        sleighMarker.setLatLng([last.lat, last.lng]);
+        replayBtn.disabled = false;
+        animFrame = null;
+      }
+    }
+    const first = pts[0];
+    sleighMarker.setLatLng(first);
+    map.fitBounds(L.latLngBounds(pts), { padding: [36, 36], maxZoom: 4.5 });
+    animFrame = requestAnimationFrame(tick);
+  }
+
+  /* ---------- countdown ---------- */
+  function renderCountdown(now) {
+    if (BUILD_MAX_DAY >= 24) {
+      countdownEl.innerHTML = "The last door is open. Merry Christmas Eve — 24 drams, all the way home.";
+      return;
+    }
+    const nxt = nextUnlock();
+    let ms = nxt.at - now;
+    if (ms <= 0) {
+      countdownEl.innerHTML = `Day ${nxt.day} is being unsealed — the elves redeploy shortly after midnight. <b>Refresh in a minute.</b>`;
+      return;
+    }
+    const s = Math.floor(ms / 1000);
+    const d = Math.floor(s / 86400);
+    const h = Math.floor((s % 86400) / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const sec = s % 60;
+    const bits = [];
+    if (d) bits.push(`${d}d`);
+    bits.push(`${h}h`, `${m}m`, `${sec}s`);
+    countdownEl.innerHTML = `Day ${nxt.day} unlocks in <b>${bits.join(" ")}</b> <span>(midnight, California time)</span>`;
+  }
+
+  /* ---------- snow ---------- */
+  function makeSnow() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const root = $("snow");
+    const n = window.innerWidth < 700 ? 18 : 36;
+    for (let i = 0; i < n; i++) {
+      const f = document.createElement("span");
+      f.className = "flake";
+      f.style.left = Math.random() * 100 + "%";
+      f.style.animationDuration = 8 + Math.random() * 12 + "s";
+      f.style.animationDelay = -Math.random() * 16 + "s";
+      f.style.opacity = String(0.25 + Math.random() * 0.5);
+      f.style.width = f.style.height = 2 + Math.random() * 4 + "px";
+      root.appendChild(f);
+    }
+  }
+
+  /* ---------- main ---------- */
+  function renderAll() {
+    const now = new Date();
+    renderDoors(now);
+    renderStats(now);
+    renderMap(now);
+    renderCountdown(now);
+  }
+
+  function tick() {
+    renderCountdown(new Date());
+  }
+
+  replayBtn.addEventListener("click", replayRoute);
+  window.addEventListener("resize", () => { if (map) map.invalidateSize(); });
+
+  makeSnow();
+  renderAll();
+  setInterval(tick, 1000);
+
+  /* ======================================================================
+   *  Anti-peek honeypots. Every road leads to the Jack Daniel's decoy.
+   * ====================================================================== */
+  const BADGE_SVG = `
+    <svg class="decoy-badge" viewBox="0 0 260 300" role="img" aria-label="Old No. 403 Forbidden Sour Grapes Tennessee Whiskey, 100% Decoy Proof">
+      <defs><path id="arc-top" d="M30 150 A100 100 0 0 1 230 150"/><path id="arc-bot" d="M30 160 A100 100 0 0 0 230 160"/></defs>
+      <rect x="6" y="6" width="248" height="288" rx="14" fill="#0c0c0c" stroke="#f4efe2" stroke-width="4"/>
+      <rect x="16" y="16" width="228" height="268" rx="8" fill="none" stroke="#f4efe2" stroke-width="1.5" stroke-dasharray="3 4"/>
+      <text x="130" y="48" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="15" letter-spacing="3" fill="#f4efe2">★ ★ ★ ★ ★</text>
+      <text x="130" y="86" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-style="italic" font-weight="700" font-size="34" fill="#f4efe2">Old</text>
+      <text x="130" y="150" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-weight="700" font-size="58" fill="#f4efe2" letter-spacing="1">No. 403</text>
+      <line x1="38" y1="164" x2="222" y2="164" stroke="#f4efe2" stroke-width="2"/>
+      <text x="130" y="188" text-anchor="middle" font-family="Outfit, Arial, sans-serif" font-weight="600" font-size="14" letter-spacing="4" fill="#d9372b">FORBIDDEN</text>
+      <text x="130" y="214" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-weight="600" font-size="15" letter-spacing="1.2" fill="#f4efe2">SOUR GRAPES</text>
+      <text x="130" y="232" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-weight="600" font-size="15" letter-spacing="1.2" fill="#f4efe2">TENNESSEE WHISKEY</text>
+      <line x1="38" y1="244" x2="222" y2="244" stroke="#f4efe2" stroke-width="1"/>
+      <text x="130" y="266" text-anchor="middle" font-family="Outfit, Arial, sans-serif" font-weight="500" font-size="11" letter-spacing="2" fill="#f4efe2">100% DECOY PROOF</text>
+      <g transform="translate(130 120) rotate(-14)"><rect x="-62" y="-14" width="124" height="26" rx="3" fill="none" stroke="#d9372b" stroke-width="3"/><text y="5" text-anchor="middle" font-family="Outfit, Arial, sans-serif" font-weight="700" font-size="15" letter-spacing="3" fill="#d9372b">BUSTED</text></g>
+    </svg>`;
+
+  let decoyShown = 0;
+  function triggerDecoy(day, reason) {
+    const n = Math.max(1, Math.min(24, Math.floor(+day) || BUILD_MAX_DAY + 1));
+    decoyShown++;
+    modalEl.className = "modal theme-decoy";
+    const taunts = [
+      "Nice try, Engineer.",
+      "Still here? The DOM has nothing for you.",
+      "Attempt #" + decoyShown + ". The vault remains unimpressed.",
+    ];
+    modalEl.innerHTML = `
+      <button class="close-x" type="button" id="modal-close" aria-label="Close">×</button>
+      <div class="modal-hero">
+        <div class="modal-kicker">Busted! Nice Try, Engineer 🕵️‍♂️</div>
+        <h3 id="modal-title">Day ${n}: Jack Daniel's Old No. 7 Tennessee Whiskey</h3>
+        <div class="modal-sub">Tennessee Whiskey · Lynchburg, TN (Decoy Vault)</div>
+      </div>
+      <div class="modal-body">
+        <div class="modal-split">
+          <figure class="bottle-frame decoy-frame">${BADGE_SVG}<figcaption>Label art: 100% fictional</figcaption></figure>
+          <div class="modal-copy">
+            <p class="credit">Brought by <b>The Honor System</b> · Lynchburg, TN (Decoy Vault)</p>
+            <div class="badge-row" style="margin:-0.3rem 0 1rem"><span class="chip">Tamper-evident</span><span class="chip">Zero real whisky</span></div>
+            <div class="notes">
+              <p>A bold, unmistakable aroma of <code>localStorage.setItem('cheat', true)</code> and clock-skewing ambition. Palate opens with notes of inspected DOM elements, burnt rubber, and lukewarm dorm-room cola, finishing with a lingering hint of “nice try — come back at midnight PT for the real dram.”</p>
+              <div class="funfact"><strong>Incident report.</strong> ${escapeHtml((reason || "Unspecified shenanigans").replace(/[.\s]+$/, ""))}. ${taunts[Math.min(decoyShown, taunts.length) - 1]}</div>
+              <p class="decoy-fine">The real Day ${n} is not in this page, this bundle, or this repo. It does not exist yet. (If you’re genuinely not cheating and your tab is stale after midnight PT, just refresh.)</p>
+            </div>
+            <div class="modal-actions">
+              <button class="btn ghost" type="button" data-close>Fine. I'll wait.</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    modalRoot.hidden = false;
+    document.body.style.overflow = "hidden";
+    modalEl.focus();
+    $("modal-close").addEventListener("click", closeModal);
+    modalEl.querySelector("[data-close]").addEventListener("click", closeModal);
+    try {
+      console.log("%c🥃 Day " + n + ": Jack Daniel's Old No. 403 (Decoy Vault). " + (reason || ""), "color:#f4efe2;background:#0c0c0c;padding:4px 8px;border:1px solid #d9372b");
+    } catch (_) {}
+  }
+
+  function honeypotDay(arg) {
+    const n = Math.floor(+arg);
+    return n >= 1 && n <= 24 ? n : BUILD_MAX_DAY + 1;
+  }
+
+  window.openDay = function openDay(n) {
+    const d = Math.floor(+n);
+    if (isUnlocked(d)) { openModal(d); return; }
+    triggerDecoy(honeypotDay(n), "Called openDay(" + n + ") from the console");
+  };
+  window.unlockAll = function unlockAll() { triggerDecoy(honeypotDay(), "Called unlockAll() from the console"); };
+  window.unlockDay = function unlockDay(n) { triggerDecoy(honeypotDay(n), "Called unlockDay() from the console"); };
+  window.__unlock = function __unlock(n) { triggerDecoy(honeypotDay(n), "Called __unlock() from the console"); };
+  window.setPreview = function setPreview() { triggerDecoy(honeypotDay(), "Called setPreview() from the console"); };
+  window.enableHostMode = function enableHostMode() { triggerDecoy(honeypotDay(), "Called enableHostMode() from the console"); };
+  Object.defineProperty(window, "PREVIEW_MODE", {
+    configurable: true,
+    get() { return false; },
+    set(v) { triggerDecoy(honeypotDay(), "Assigned window.PREVIEW_MODE = " + String(v)); },
+  });
+
+  const CHEAT_PARAMS = ["preview", "unlock", "unlockall", "admin", "debug", "day", "host", "all", "cheat", "dev", "test", "god", "secret", "open", "door", "reveal", "spoil", "spoilers"];
+  function checkUrl(initial) {
+    const q = new URLSearchParams(location.search);
+    for (const [k, v] of q.entries()) {
+      if (CHEAT_PARAMS.includes(k.toLowerCase())) {
+        const dayArg = k.toLowerCase() === "day" ? v : (q.get("day") || "");
+        return triggerDecoy(honeypotDay(dayArg), "Query string tampering: ?" + k + "=" + v);
+      }
+    }
+    const m = /^#day-?(\d{1,2})$/i.exec(location.hash);
+    if (m) {
+      const d = +m[1];
+      if (isUnlocked(d)) openModal(d);
+      else triggerDecoy(honeypotDay(d), "Hash fragment tampering: " + location.hash);
+    }
+  }
+  window.addEventListener("hashchange", () => checkUrl(false));
+  setTimeout(() => checkUrl(true), 350);
+
+  try {
+    console.log("%c👀 Looking in DevTools? Try calling unlockAll()...", "font-size:16px;font-weight:700;color:#e0b25a;background:#1a0e0a;padding:6px 10px;border:1px solid #e0b25a");
+    console.log("%cPS: the future days aren't in this bundle. We checked. Twice. — the elves", "color:#9a8466;font-style:italic");
+  } catch (_) {}
+})();
