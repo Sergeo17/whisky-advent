@@ -17,7 +17,6 @@
   const $ = (id) => document.getElementById(id);
   const doorsEl = $("doors");
   const statsEl = $("stats");
-  const countdownEl = $("countdown");
   const ctaToday = $("cta-today");
   const modalRoot = $("modal-root");
   const modalEl = $("modal");
@@ -74,27 +73,6 @@
   function isUnlocked(day) {
     const b = BOTTLES.find((x) => x.day === day);
     return !!b && !b.locked;
-  }
-
-  function nextUnlock() {
-    if (BUILD_MAX_DAY >= 24) return null;
-    const nextDay = BUILD_MAX_DAY + 1;
-    const iso = `${YEAR}-12-${String(nextDay).padStart(2, "0")}T12:00:00`;
-    return { day: nextDay, at: wallTimeInZone(iso, TZ) };
-  }
-
-  function wallTimeInZone(isoLocal, zone) {
-    // isoLocal is "YYYY-MM-DDTHH:MM:SS" as it should read on a clock in `zone`
-    const assumeUtc = new Date(isoLocal + "Z");
-    let guess = assumeUtc.getTime();
-    for (let i = 0; i < 6; i++) {
-      const p = laParts(new Date(guess));
-      const got = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
-      const wantParts = isoLocal.match(/\d+/g).map(Number);
-      const want = Date.UTC(wantParts[0], wantParts[1] - 1, wantParts[2], wantParts[3], wantParts[4], wantParts[5] || 0);
-      guess += want - got;
-    }
-    return new Date(guess);
   }
 
   function formatUnlockDate(day) {
@@ -730,29 +708,6 @@
     animFrame = requestAnimationFrame(tick);
   }
 
-  /* ---------- countdown ---------- */
-  function renderCountdown(now) {
-    if (BUILD_MAX_DAY >= 24) {
-      countdownEl.innerHTML = "The last door is open. Merry Christmas Eve — 24 drams, all the way home.";
-      return;
-    }
-    const nxt = nextUnlock();
-    let ms = nxt.at - now;
-    if (ms <= 0) {
-      countdownEl.innerHTML = `Day ${nxt.day} is being unsealed — the elves redeploy shortly after noon. <b>Refresh in a minute.</b>`;
-      return;
-    }
-    const s = Math.floor(ms / 1000);
-    const d = Math.floor(s / 86400);
-    const h = Math.floor((s % 86400) / 3600);
-    const m = Math.floor((s % 3600) / 60);
-    const sec = s % 60;
-    const bits = [];
-    if (d) bits.push(`${d}d`);
-    bits.push(`${h}h`, `${m}m`, `${sec}s`);
-    countdownEl.innerHTML = `Day ${nxt.day} unlocks in <b>${bits.join(" ")}</b> <span>(noon, California time)</span>`;
-  }
-
   /* ---------- snow ---------- */
   function makeSnow() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -776,11 +731,6 @@
     renderDoors(now);
     renderStats(now);
     renderMap(now);
-    renderCountdown(now);
-  }
-
-  function tick() {
-    renderCountdown(new Date());
   }
 
   replayBtn.addEventListener("click", replayRoute);
@@ -788,7 +738,6 @@
 
   makeSnow();
   renderAll();
-  setInterval(tick, 1000);
 
   /* ======================================================================
    *  Anti-peek honeypots. Every road leads to the Jack Daniel's decoy.

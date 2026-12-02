@@ -144,13 +144,6 @@ a { color: var(--gold); }
   border-color: rgba(224,178,90,0.35);
   box-shadow: none;
 }
-.countdown {
-  margin-top: 1.2rem;
-  color: var(--cream-dim);
-  font-size: 0.92rem;
-}
-.countdown b { color: var(--gold-2); font-weight: 600; }
-
 .wrap {
   width: min(1120px, calc(100% - 2rem));
   margin: 0 auto;
