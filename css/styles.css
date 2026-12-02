@@ -442,22 +442,65 @@ a { color: var(--gold); }
   position: fixed;
   inset: 0;
   z-index: 80;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
   background: rgba(8, 4, 3, 0.72);
   backdrop-filter: blur(6px);
   display: grid;
   place-items: center;
   padding: 1rem;
+  padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
 }
 .modal {
   width: min(720px, 100%);
   max-height: min(92vh, 900px);
-  overflow: auto;
+  max-height: min(92dvh, 900px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   background: #1e1310;
   color: var(--cream);
   border-radius: 22px;
   border: 1px solid rgba(224,178,90,0.28);
   box-shadow: 0 30px 80px rgba(0,0,0,0.6);
   position: relative;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212, 168, 83, 0.22) transparent;
+}
+.modal::-webkit-scrollbar,
+.rx-picker::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.modal::-webkit-scrollbar-track,
+.rx-picker::-webkit-scrollbar-track {
+  background: transparent;
+}
+.modal::-webkit-scrollbar-thumb,
+.rx-picker::-webkit-scrollbar-thumb {
+  background: rgba(212, 168, 83, 0.22);
+  border-radius: 99px;
+  border: 0;
+}
+.modal::-webkit-scrollbar-thumb:hover,
+.rx-picker::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 168, 83, 0.42);
+}
+.modal::-webkit-scrollbar-button,
+.rx-picker::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+.modal::-webkit-scrollbar-corner,
+.rx-picker::-webkit-scrollbar-corner {
+  background: transparent;
+}
+.rx-picker {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212, 168, 83, 0.22) transparent;
 }
 .modal-hero {
   position: relative;
@@ -501,7 +544,7 @@ a { color: var(--gold); }
   color: #fff;
   font-size: 1.2rem;
 }
-.modal-body { padding: 1.15rem 1.3rem 1.4rem; }
+.modal-body { padding: 1.15rem 1.3rem calc(2rem + env(safe-area-inset-bottom, 0px)); }
 .credit {
   font-size: 0.92rem;
   color: var(--cream-dim);
@@ -856,6 +899,7 @@ a { color: var(--gold); }
 .lightbox img {
   max-width: min(100%, 1100px);
   max-height: calc(100vh - 3.2rem);
+  max-height: calc(100dvh - 3.2rem);
   width: auto;
   height: auto;
   object-fit: contain;
@@ -883,8 +927,18 @@ a { color: var(--gold); }
 /* ---------- Mobile layout tweaks ---------- */
 @media (max-width: 700px) {
   .hero { padding: 3rem 1.2rem 2rem; }
-  .modal-root { padding: 0.45rem; align-items: start; }
-  .modal { max-height: min(96vh, 900px); border-radius: 16px; }
+  .modal-root {
+    padding: 0.45rem;
+    padding-bottom: max(0.45rem, env(safe-area-inset-bottom, 0px));
+    align-items: start;
+    height: 100vh;
+    height: 100dvh;
+  }
+  .modal {
+    max-height: calc(100vh - 0.9rem);
+    max-height: calc(100dvh - 0.9rem - env(safe-area-inset-bottom, 0px));
+    border-radius: 16px;
+  }
   .modal-hero { min-height: 132px; padding: 0.85rem 1.05rem 0.8rem; }
   .bottle-frame {
     max-width: 200px;

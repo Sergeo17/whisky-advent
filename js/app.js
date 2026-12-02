@@ -616,7 +616,7 @@
             <div class="notes">${renderNotes(b)}</div>
             ${renderDistillery(b)}
             ${renderSpecs(b)}
-            ${reactionsShell(b.day)}
+            ${reactionsShell(b)}
             ${b.aside ? `<div class="aside">${escapeHtml(b.aside)}</div>` : ""}
             <div class="modal-actions">
               <button class="btn" type="button" id="show-on-map">Show on map</button>
@@ -637,7 +637,7 @@
     });
     $("copy-link").addEventListener("click", (e) => copyDayLink(b.day, e.currentTarget));
     bindLightbox(b);
-    initReactions(b.day);
+    initReactions(b);
     setDayHash(b.day);
   }
 
@@ -676,7 +676,7 @@
   const RX_MAX_TAPS = 5;       // per emoji, per day, per browser
   const RX_MAX_GRAPHEMES = 4;
   const RX_EMOJI_RE = /(?:\p{Regional_Indicator}{2}|[0-9#*]\uFE0F?\u20E3|\p{Extended_Pictographic}(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}])*(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}])*)*)/gu;
-  const rxServer = {};   // day -> { emoji: count } as last reported by the shared sheet
+  const rxServer = {};   // "day::bottle" -> { emoji: count } as last reported by the shared sheet
   let rxFlushing = false;
 
   function rxUrl() { return typeof window.WHISKY_REACTIONS_URL === "string" ? window.WHISKY_REACTIONS_URL.trim() : ""; }
@@ -686,6 +686,34 @@
   }
   function rxSave(st) { try { localStorage.setItem(RX_STORE, JSON.stringify(st)); } catch (_) {} }
 
+  function rxBottleName(bottle) { return String(bottle || "").trim(); }
+  function rxNameForDay(day) {
+    const b = BOTTLES.find((x) => x.day === day);
+    return rxBottleName(b && b.bottle);
+  }
+  function rxKey(day, bottle) {
+    const name = rxBottleName(bottle);
+    return name ? day + "::" + name : String(day);
+  }
+  /* Read bottle-scoped slot, falling back to the legacy day-only key for the
+     SAME day only — Day 2 never inherits Day 1 taps. */
+  function rxSlot(map, day, bottle) {
+    if (!map) return {};
+    const k = rxKey(day, bottle);
+    if (map[k] && typeof map[k] === "object") return map[k];
+    if (map[day] && typeof map[day] === "object") return map[day];
+    return {};
+  }
+  function rxActiveBox(day, bottle) {
+    const boxes = modalEl.querySelectorAll(".reactions");
+    const want = rxBottleName(bottle);
+    for (const box of boxes) {
+      if (String(box.getAttribute("data-day")) === String(day) &&
+          (box.getAttribute("data-bottle") || "") === want) return box;
+    }
+    return null;
+  }
+
   function rxValid(s) {
     if (!s || s.length > 32) return false;
     const m = s.match(RX_EMOJI_RE);
@@ -693,20 +721,24 @@
   }
 
   /* counts shown = shared sheet totals (+ my not-yet-synced taps) when live, else this browser's tally */
-  function rxCounts(day) {
+  function rxCounts(day, bottle) {
     const st = rxLoad(), out = {};
     const add = (o) => { for (const k in o) out[k] = (out[k] || 0) + o[k]; };
-    if (rxUrl() && rxServer[day]) {
-      add(rxServer[day]);
-      st.pending.filter((p) => p.day === day).forEach((p) => { out[p.emoji] = (out[p.emoji] || 0) + 1; });
+    const key = rxKey(day, bottle);
+    const name = rxBottleName(bottle);
+    if (rxUrl() && rxServer[key]) {
+      add(rxServer[key]);
+      st.pending.filter((p) => p.day === day && (p.bottle ? p.bottle === name : true)).forEach((p) => { out[p.emoji] = (out[p.emoji] || 0) + 1; });
     } else {
-      add(st.local[day] || {});
+      add(rxSlot(st.local, day, bottle));
     }
     return out;
   }
 
-  function reactionsShell(day) {
-    return `<section class="reactions" data-day="${day}" aria-label="Emoji tasting notes">
+  function reactionsShell(b) {
+    const day = b.day;
+    const bottle = escapeHtml(b.bottle || "");
+    return `<section class="reactions" data-day="${day}" data-bottle="${bottle}" aria-label="Emoji tasting notes">
       <div class="rx-head"><span class="rx-title">Emoji tasting notes</span><span class="rx-sub" data-rx-sub>tap what you tasted</span></div>
       <div class="rx-row" data-rx-row></div>
       <div class="rx-picker" data-rx-picker hidden>
@@ -720,10 +752,10 @@
     </section>`;
   }
 
-  function rxRender(day) {
-    const box = modalEl.querySelector('.reactions[data-day="' + day + '"]');
+  function rxRender(day, bottle) {
+    const box = rxActiveBox(day, bottle);
     if (!box) return;
-    const counts = rxCounts(day), mine = rxLoad().mine[day] || {};
+    const counts = rxCounts(day, bottle), mine = rxSlot(rxLoad().mine, day, bottle);
     const extras = Object.keys(counts).concat(Object.keys(mine)).filter((e, i, a) => RX_QUICK.indexOf(e) < 0 && a.indexOf(e) === i)
       .sort((a, b) => (counts[b] || 0) - (counts[a] || 0));
     const row = box.querySelector("[data-rx-row]");
@@ -755,7 +787,7 @@
     add.textContent = "+";
     row.appendChild(add);
     const sub = box.querySelector("[data-rx-sub]");
-    sub.textContent = rxUrl() ? (rxServer[day] ? "shared with everyone" : "tap what you tasted") : "saved on this device";
+    sub.textContent = rxUrl() ? (rxServer[rxKey(day, bottle)] ? "shared with everyone" : "tap what you tasted") : "saved on this device";
   }
 
   /* Keep CSS tooltips inside the modal: start/end align when a centered tip would clip. */
@@ -794,66 +826,82 @@
     });
   }
 
-  function rxPop(day, emoji) {
-    const box = modalEl.querySelector('.reactions[data-day="' + day + '"]');
+  function rxPop(day, bottle, emoji) {
+    const box = rxActiveBox(day, bottle);
     if (!box) return;
     const btn = [...box.querySelectorAll(".rx[data-emoji]")].find((b) => b.dataset.emoji === emoji);
     if (btn) { btn.classList.remove("pop"); void btn.offsetWidth; btn.classList.add("pop"); }
   }
 
-  function rxTap(day, emoji) {
+  function rxTap(day, bottle, emoji) {
     if (!rxValid(emoji) || !(day >= 1 && day <= 24) || !isUnlocked(day)) return;
+    bottle = rxBottleName(bottle) || rxNameForDay(day);
     const st = rxLoad();
-    st.mine[day] = st.mine[day] || {};
-    if ((st.mine[day][emoji] || 0) >= RX_MAX_TAPS) { rxPop(day, emoji); return; }
-    st.mine[day][emoji] = (st.mine[day][emoji] || 0) + 1;
-    st.local[day] = st.local[day] || {};
-    st.local[day][emoji] = (st.local[day][emoji] || 0) + 1;
-    if (rxUrl()) st.pending.push({ day: day, emoji: emoji });
+    const key = rxKey(day, bottle);
+    const mine = Object.assign({}, rxSlot(st.mine, day, bottle));
+    if ((mine[emoji] || 0) >= RX_MAX_TAPS) { rxPop(day, bottle, emoji); return; }
+    mine[emoji] = (mine[emoji] || 0) + 1;
+    st.mine[key] = mine;
+    const local = Object.assign({}, rxSlot(st.local, day, bottle));
+    local[emoji] = (local[emoji] || 0) + 1;
+    st.local[key] = local;
+    if (rxUrl()) st.pending.push({ day: day, bottle: bottle, emoji: emoji });
     rxSave(st);
-    rxRender(day);
-    rxPop(day, emoji);
-    if (rxUrl()) rxFlush(day);
+    rxRender(day, bottle);
+    rxPop(day, bottle, emoji);
+    if (rxUrl()) rxFlush();
   }
 
-  function rxFetchCounts(day) {
+  function rxFetchCounts(day, bottle) {
     const url = rxUrl();
     if (!url) return Promise.resolve();
-    return fetch(url + (url.indexOf("?") < 0 ? "?" : "&") + "day=" + day, { mode: "cors", cache: "no-store" })
+    bottle = rxBottleName(bottle) || rxNameForDay(day);
+    const key = rxKey(day, bottle);
+    const q = "day=" + day + "&bottle=" + encodeURIComponent(bottle);
+    return fetch(url + (url.indexOf("?") < 0 ? "?" : "&") + q, { mode: "cors", cache: "no-store" })
       .then((r) => r.json())
-      .then((j) => { if (j && j.ok) { rxServer[day] = (j.counts && j.counts[String(day)]) || {}; } })
+      .then((j) => {
+        if (!(j && j.ok)) return;
+        rxServer[key] = (j.counts && j.counts[String(day)]) || {};
+        if (rxActiveBox(day, bottle)) rxRender(day, bottle);
+      })
       .catch(() => {});
   }
 
   /* POST queued taps one by one (text/plain keeps it a "simple" CORS request: no preflight). */
-  function rxFlush(day) {
+  function rxFlush() {
     const url = rxUrl();
     if (!url || rxFlushing) return;
     const st = rxLoad();
     if (!st.pending.length) return;
     rxFlushing = true;
     const next = st.pending[0];
-    fetch(url, { method: "POST", mode: "cors", redirect: "follow", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(next) })
+    const day = next.day;
+    const bottle = rxBottleName(next.bottle) || rxNameForDay(day);
+    const body = { day: day, bottle: bottle, emoji: next.emoji };
+    fetch(url, { method: "POST", mode: "cors", redirect: "follow", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
       .then((r) => r.json())
       .then((j) => {
         const cur = rxLoad();
         if (j && (j.ok || j.error === "bad emoji" || j.error === "bad day" || j.error === "day full")) cur.pending.shift();
         rxSave(cur);
-        if (j && j.ok && j.counts) rxServer[next.day] = j.counts;
+        if (j && j.ok && j.counts) rxServer[rxKey(day, bottle)] = j.counts;
         rxFlushing = false;
-        rxRender(day);
-        if (cur.pending.length) rxFlush(day);
+        if (rxActiveBox(day, bottle)) rxRender(day, bottle);
+        if (cur.pending.length) rxFlush();
       })
       .catch(() => { rxFlushing = false; });
   }
 
-  function initReactions(day) {
-    const box = modalEl.querySelector('.reactions[data-day="' + day + '"]');
+  function initReactions(b) {
+    const day = b.day;
+    const bottle = rxBottleName(b.bottle);
+    const box = rxActiveBox(day, bottle);
     if (!box) return;
     const picker = box.querySelector("[data-rx-picker]");
     const hidePicker = () => { if (picker) picker.hidden = true; };
     rxFillPicker(box);
-    rxRender(day);
+    rxRender(day, bottle);
     box.addEventListener("pointerenter", (e) => {
       const t = e.target.closest("[data-tooltip]");
       if (t && box.contains(t)) rxPlaceTip(t);
@@ -874,7 +922,7 @@
       const pick = e.target.closest(".rx-pick[data-emoji]");
       if (pick) {
         hidePicker();
-        rxTap(day, pick.dataset.emoji);
+        rxTap(day, bottle, pick.dataset.emoji);
         return;
       }
       const add = e.target.closest(".rx-add");
@@ -889,7 +937,7 @@
       const b = e.target.closest(".rx[data-emoji]");
       if (b) {
         hidePicker();
-        rxTap(day, b.dataset.emoji);
+        rxTap(day, bottle, b.dataset.emoji);
       }
     });
     box.querySelector("[data-rx-form]").addEventListener("submit", (e) => {
@@ -899,10 +947,10 @@
       if (!rxValid(v)) { input.classList.add("bad"); setTimeout(() => input.classList.remove("bad"), 600); return; }
       input.value = "";
       hidePicker();
-      rxTap(day, v);
+      rxTap(day, bottle, v);
     });
     if (rxUrl()) {
-      rxFetchCounts(day).then(() => { rxRender(day); rxFlush(day); });
+      rxFetchCounts(day, bottle).then(() => { if (rxActiveBox(day, bottle)) rxRender(day, bottle); rxFlush(); });
     }
   }
 
