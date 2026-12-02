@@ -123,6 +123,65 @@
     return pts;
   }
 
+  /* Extra sleigh-flight bow as a fraction of leg length.
+     Short hops (~15–200 mi) get ~18% so nearby stops read as a graceful
+     arc instead of a ruler line. The bow eases to 0 by ~1,800 mi so long
+     intercontinental great-circle curves stay natural and aren't
+     over-exaggerated. */
+  function bowFraction(miles) {
+    const short = 0.18;
+    const fullTo = 200;
+    const fadeTo = 1800;
+    if (miles <= fullTo) return short;
+    if (miles >= fadeTo) return 0;
+    const t = (miles - fullTo) / (fadeTo - fullTo);
+    const s = t * t * (3 - 2 * t);
+    return short * (1 - s);
+  }
+
+  /* Great-circle baseline plus a smooth northward sinusoidal bow on short legs.
+     Replay, polylines, and hop fitBounds all share these exact points. */
+  function flightArc(a, b, n) {
+    const steps = n || 48;
+    const gc = greatCircle(a, b, steps);
+    const miles = haversineMiles(a, b);
+    const frac = bowFraction(miles);
+    if (frac < 1e-4 || gc.length < 3) return gc;
+
+    let lng1 = a.lng, lng2 = b.lng;
+    while (lng2 - lng1 > 180) lng2 -= 360;
+    while (lng1 - lng2 > 180) lng2 += 360;
+
+    const midLat = (a.lat + b.lat) / 2;
+    const cosLat = Math.cos(toRad(midLat));
+    const cx = Math.max(0.15, Math.abs(cosLat));
+    const x0 = lng1 * cx, y0 = a.lat;
+    const x1 = lng2 * cx, y1 = b.lat;
+    const dx = x1 - x0, dy = y1 - y0;
+    const len = Math.hypot(dx, dy);
+    if (len < 1e-6) return gc;
+
+    /* Unit perpendicular in equirectangular space, preferring the northward
+       side. Due north/south hops bow east so the arc is still visible. */
+    let px = -dy, py = dx;
+    if (py < 0 || (py === 0 && px < 0)) { px = -px; py = -py; }
+    const pl = Math.hypot(px, py) || 1;
+    px /= pl;
+    py /= pl;
+
+    const amp = frac * len;
+    return gc.map((p, i) => {
+      const t = i / (gc.length - 1);
+      const lift = Math.sin(Math.PI * t) * amp;
+      let lng = p.lng;
+      while (lng - lng1 > 180) lng -= 360;
+      while (lng1 - lng > 180) lng += 360;
+      const x = lng * cx + px * lift;
+      const y = p.lat + py * lift;
+      return { lat: y, lng: x / cx };
+    });
+  }
+
   function visitedBottles() {
     return BOTTLES.filter((b) => !b.locked);
   }
@@ -162,7 +221,8 @@
   }
 
   function hopBounds(from, to) {
-    const raw = greatCircle(from, to, 24);
+    /* Include every bowed-arc sample so the apex is never clipped at the top. */
+    const raw = flightArc(from, to, 24);
     const ll = unwrapLngs(raw, from.lng);
     let bounds = L.latLngBounds(ll);
     /* Minimum span of ~1.8° (~125 mi) so a 50-mile Kentucky hop still shows
@@ -914,7 +974,7 @@
   function buildPath(list) {
     const pts = [];
     for (let i = 1; i < list.length; i++) {
-      const raw = greatCircle(list[i - 1], list[i], 48);
+      const raw = flightArc(list[i - 1], list[i], 48);
       const startLng = pts.length ? pts[pts.length - 1][1] : list[i - 1].lng;
       const seg = unwrapLngs(raw, startLng);
       if (pts.length) seg.shift();
@@ -1132,7 +1192,7 @@
 
   makeSnow();
   renderAll();
-  window.WHISKY_MAP = { fitHop, fitFullRoute, hopEndpoints };
+  window.WHISKY_MAP = { fitHop, fitFullRoute, hopEndpoints, flightArc, bowFraction, greatCircle, getMap: () => map };
 
   /* ======================================================================
    *  Anti-peek honeypots. Every road leads to the Jack Daniel's decoy.
