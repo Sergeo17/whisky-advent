@@ -346,6 +346,35 @@
   /* ---------- Emoji Tasting Notes ---------- */
   const RX_STORE = "whisky-advent-reactions-v1";
   const RX_QUICK = ["🥃", "🔥", "🍯", "💨", "🪵", "🍒", "🍏", "🌶️", "🍫", "🤯", "💀"];
+  const RX_LABELS = {
+    "🥃": "Smooth dram",
+    "🔥": "Fiery / high proof",
+    "🍯": "Honey / caramel",
+    "💨": "Smoky / peaty",
+    "🪵": "Oaky / woody",
+    "🍒": "Dark fruit / sherry",
+    "🍏": "Green apple / crisp",
+    "🌶️": "Spicy / rye kick",
+    "🍫": "Chocolate / vanilla",
+    "🤯": "Mind-blown",
+    "💀": "Rough / burn"
+  };
+  /* Extra tasting / vibe emoji for the + picker (none overlap the 11 presets). */
+  const RX_PICKER = [
+    ["🍋", "Lemon / citrus"], ["🍊", "Orange / marmalade"], ["🍑", "Peach / stone fruit"],
+    ["🍌", "Banana / tropical"], ["🍇", "Grape / winey"], ["🍓", "Berry / jam"],
+    ["🍐", "Pear"], ["🥭", "Mango / tropical"], ["☕", "Coffee / roasted"],
+    ["🧈", "Butter / creamy"], ["🍁", "Maple / brown sugar"], ["🍰", "Dessert / sweet"],
+    ["🍮", "Custard / creamy"], ["🍪", "Bakery / pastry"], ["🥥", "Coconut"],
+    ["🌾", "Grain / cereal"], ["🍞", "Malt / bread"], ["🏕️", "Campfire / smoke"],
+    ["🌲", "Pine / resin"], ["🌊", "Salt / ocean"], ["🌸", "Floral"],
+    ["🍂", "Dried leaves"], ["🌿", "Herbal"], ["🪨", "Mineral / dry"],
+    ["🥜", "Nutty"], ["🧂", "Salty"], ["🫒", "Briny / olive"],
+    ["🚬", "Tobacco"], ["👜", "Leather"], ["🍷", "Winey"],
+    ["🧊", "Chill / ice"], ["🤌", "Chef's kiss"], ["🎉", "Party"],
+    ["🚀", "Rocket"], ["🏆", "Trophy"], ["😍", "Love it"],
+    ["🤤", "Delicious"], ["⚡", "Bold"], ["💯", "Perfect"], ["🍀", "Lucky"]
+  ];
   const RX_MAX_TAPS = 5;       // per emoji, per day, per browser
   const RX_MAX_GRAPHEMES = 4;
   const RX_EMOJI_RE = /(?:\p{Regional_Indicator}{2}|[0-9#*]\uFE0F?\u20E3|\p{Extended_Pictographic}(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}])*(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}])*)*)/gu;
@@ -382,10 +411,14 @@
     return `<section class="reactions" data-day="${day}" aria-label="Emoji tasting notes">
       <div class="rx-head"><span class="rx-title">Emoji tasting notes</span><span class="rx-sub" data-rx-sub>tap what you tasted</span></div>
       <div class="rx-row" data-rx-row></div>
-      <form class="rx-custom" data-rx-form hidden>
-        <input type="text" inputmode="text" maxlength="16" autocomplete="off" aria-label="Your own emoji" placeholder="🍌" data-rx-input>
-        <button type="submit" class="rx-go">Add</button>
-      </form>
+      <div class="rx-picker" data-rx-picker hidden>
+        <form class="rx-custom" data-rx-form>
+          <input type="text" inputmode="text" maxlength="16" autocomplete="off" aria-label="Your own emoji" placeholder="🍌" data-rx-input>
+          <button type="submit" class="rx-go">Add</button>
+        </form>
+        <p class="rx-hint">Type or paste any emoji · ⌃⌘Space on Mac · Win + . on Windows · or your phone’s emoji key</p>
+        <div class="rx-grid" data-rx-grid></div>
+      </div>
     </section>`;
   }
 
@@ -403,18 +436,64 @@
       btn.type = "button";
       btn.className = "rx" + (me ? " is-mine" : "") + (n ? "" : " is-zero");
       btn.dataset.emoji = e;
-      btn.setAttribute("aria-label", e + (n ? ", " + n + (n === 1 ? " reaction" : " reactions") : ", no reactions yet") + (me ? ", you added " + me : ""));
+      const tip = RX_LABELS[e] || "Custom tasting note";
+      btn.dataset.tooltip = tip;
+      btn.title = tip;
+      const bits = [tip];
+      if (n) bits.push(n + (n === 1 ? " reaction" : " reactions"));
+      else bits.push("no reactions yet");
+      if (me) bits.push("you added " + me);
+      btn.setAttribute("aria-label", bits.join(", "));
       const em = document.createElement("span"); em.className = "rx-e"; em.textContent = e;
       const ct = document.createElement("span"); ct.className = "rx-n"; ct.textContent = n ? String(n) : "";
       btn.append(em, ct);
       row.appendChild(btn);
     });
     const add = document.createElement("button");
-    add.type = "button"; add.className = "rx rx-add"; add.setAttribute("aria-label", "Add your own emoji"); add.title = "Add your own emoji";
+    add.type = "button"; add.className = "rx rx-add";
+    add.setAttribute("aria-label", "Add your own emoji");
+    add.dataset.tooltip = "Add your own emoji";
+    add.title = "Add your own emoji";
     add.textContent = "+";
     row.appendChild(add);
     const sub = box.querySelector("[data-rx-sub]");
     sub.textContent = rxUrl() ? (rxServer[day] ? "shared with everyone" : "tap what you tasted") : "saved on this device";
+  }
+
+  /* Keep CSS tooltips inside the modal: start/end align when a centered tip would clip. */
+  function rxPlaceTip(el) {
+    el.classList.remove("tip-start", "tip-end");
+    const modal = el.closest(".modal");
+    if (!modal) return;
+    const box = modal.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    const tip = el.dataset.tooltip || "";
+    const est = Math.min(tip.length * 7.2 + 22, 240);
+    const mid = r.left + r.width / 2;
+    if (mid - est / 2 < box.left + 8) el.classList.add("tip-start");
+    else if (mid + est / 2 > box.right - 8) el.classList.add("tip-end");
+    el.classList.add("is-tip");
+  }
+  function rxClearTip(el) {
+    if (!el) return;
+    el.classList.remove("is-tip", "tip-start", "tip-end");
+  }
+
+  function rxFillPicker(box) {
+    const grid = box.querySelector("[data-rx-grid]");
+    if (!grid || grid.childElementCount) return;
+    RX_PICKER.forEach(([e, label]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "rx-pick";
+      b.dataset.emoji = e;
+      b.dataset.tooltip = label;
+      b.title = label;
+      b.setAttribute("aria-label", label);
+      const em = document.createElement("span"); em.className = "rx-e"; em.textContent = e;
+      b.appendChild(em);
+      grid.appendChild(b);
+    });
   }
 
   function rxPop(day, emoji) {
@@ -473,17 +552,47 @@
   function initReactions(day) {
     const box = modalEl.querySelector('.reactions[data-day="' + day + '"]');
     if (!box) return;
+    const picker = box.querySelector("[data-rx-picker]");
+    const hidePicker = () => { if (picker) picker.hidden = true; };
+    rxFillPicker(box);
     rxRender(day);
+    box.addEventListener("pointerenter", (e) => {
+      const t = e.target.closest("[data-tooltip]");
+      if (t && box.contains(t)) rxPlaceTip(t);
+    }, true);
+    box.addEventListener("pointerleave", (e) => {
+      const t = e.target.closest("[data-tooltip]");
+      if (t) rxClearTip(t);
+    }, true);
+    box.addEventListener("focusin", (e) => {
+      const t = e.target.closest("[data-tooltip]");
+      if (t && box.contains(t)) rxPlaceTip(t);
+    });
+    box.addEventListener("focusout", (e) => {
+      const t = e.target.closest("[data-tooltip]");
+      if (t && !t.contains(e.relatedTarget)) rxClearTip(t);
+    });
     box.addEventListener("click", (e) => {
+      const pick = e.target.closest(".rx-pick[data-emoji]");
+      if (pick) {
+        hidePicker();
+        rxTap(day, pick.dataset.emoji);
+        return;
+      }
       const add = e.target.closest(".rx-add");
       if (add) {
-        const f = box.querySelector("[data-rx-form]");
-        f.hidden = !f.hidden;
-        if (!f.hidden) f.querySelector("input").focus();
+        picker.hidden = !picker.hidden;
+        if (!picker.hidden) {
+          picker.querySelector("input").focus();
+          picker.scrollIntoView({ block: "end" });
+        }
         return;
       }
       const b = e.target.closest(".rx[data-emoji]");
-      if (b) rxTap(day, b.dataset.emoji);
+      if (b) {
+        hidePicker();
+        rxTap(day, b.dataset.emoji);
+      }
     });
     box.querySelector("[data-rx-form]").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -491,7 +600,7 @@
       const v = input.value.trim();
       if (!rxValid(v)) { input.classList.add("bad"); setTimeout(() => input.classList.remove("bad"), 600); return; }
       input.value = "";
-      e.currentTarget.hidden = true;
+      hidePicker();
       rxTap(day, v);
     });
     if (rxUrl()) {
@@ -649,6 +758,8 @@
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
     if (isLightboxOpen()) { closeLightbox(); return; }
+    const openPicker = modalEl && modalEl.querySelector("[data-rx-picker]:not([hidden])");
+    if (openPicker) { openPicker.hidden = true; return; }
     if (!modalRoot.hidden) closeModal();
   });
 
