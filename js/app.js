@@ -673,11 +673,12 @@
     ["🚀", "Rocket"], ["🏆", "Trophy"], ["😍", "Love it"],
     ["🤤", "Delicious"], ["⚡", "Bold"], ["💯", "Perfect"], ["🍀", "Lucky"]
   ];
-  const RX_MAX_TAPS = 5;       // per emoji, per day, per browser
+  const RX_MAX_TAPS = 1;       // one tap per emoji, per bottle, per browser
   const RX_MAX_GRAPHEMES = 4;
   const RX_EMOJI_RE = /(?:\p{Regional_Indicator}{2}|[0-9#*]\uFE0F?\u20E3|\p{Extended_Pictographic}(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}])*(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}])*)*)/gu;
   const rxServer = {};   // "day::bottle" -> { emoji: count } as last reported by the shared sheet
   let rxFlushing = false;
+  const rxInFlight = new Set(); // "day::bottle::emoji" while a tap is recording or POSTing
 
   function rxUrl() { return typeof window.WHISKY_REACTIONS_URL === "string" ? window.WHISKY_REACTIONS_URL.trim() : ""; }
   function rxLoad() {
@@ -762,17 +763,20 @@
     row.textContent = "";
     RX_QUICK.concat(extras).forEach((e) => {
       const n = counts[e] || 0, me = mine[e] || 0;
+      const tapped = me > 0;
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "rx" + (me ? " is-mine" : "") + (n ? "" : " is-zero");
+      btn.className = "rx" + (tapped ? " is-mine" : "") + (n ? "" : " is-zero");
       btn.dataset.emoji = e;
+      btn.setAttribute("aria-pressed", tapped ? "true" : "false");
       const tip = RX_LABELS[e] || "Custom tasting note";
-      btn.dataset.tooltip = tip;
-      btn.title = tip;
+      const stateTip = tapped ? tip + " · already tapped" : tip;
+      btn.dataset.tooltip = stateTip;
+      btn.title = stateTip;
       const bits = [tip];
       if (n) bits.push(n + (n === 1 ? " reaction" : " reactions"));
       else bits.push("no reactions yet");
-      if (me) bits.push("you added " + me);
+      if (tapped) bits.push("already tapped on this device");
       btn.setAttribute("aria-label", bits.join(", "));
       const em = document.createElement("span"); em.className = "rx-e"; em.textContent = e;
       const ct = document.createElement("span"); ct.className = "rx-n"; ct.textContent = n ? String(n) : "";
@@ -836,11 +840,15 @@
   function rxTap(day, bottle, emoji) {
     if (!rxValid(emoji) || !(day >= 1 && day <= 24) || !isUnlocked(day)) return;
     bottle = rxBottleName(bottle) || rxNameForDay(day);
-    const st = rxLoad();
     const key = rxKey(day, bottle);
+    const tapKey = key + "::" + emoji;
+    if (rxInFlight.has(tapKey)) { rxPop(day, bottle, emoji); return; }
+    const st = rxLoad();
     const mine = Object.assign({}, rxSlot(st.mine, day, bottle));
-    if ((mine[emoji] || 0) >= RX_MAX_TAPS) { rxPop(day, bottle, emoji); return; }
-    mine[emoji] = (mine[emoji] || 0) + 1;
+    const alreadyQueued = (st.pending || []).some((p) => p.day === day && p.emoji === emoji && (p.bottle ? p.bottle === bottle : true));
+    if ((mine[emoji] || 0) >= RX_MAX_TAPS || alreadyQueued) { rxPop(day, bottle, emoji); return; }
+    rxInFlight.add(tapKey);
+    mine[emoji] = 1;
     st.mine[key] = mine;
     const local = Object.assign({}, rxSlot(st.local, day, bottle));
     local[emoji] = (local[emoji] || 0) + 1;
@@ -850,6 +858,7 @@
     rxRender(day, bottle);
     rxPop(day, bottle, emoji);
     if (rxUrl()) rxFlush();
+    else rxInFlight.delete(tapKey);
   }
 
   function rxFetchCounts(day, bottle) {
@@ -887,6 +896,7 @@
         rxSave(cur);
         if (j && j.ok && j.counts) rxServer[rxKey(day, bottle)] = j.counts;
         rxFlushing = false;
+        rxInFlight.delete(rxKey(day, bottle) + "::" + next.emoji);
         if (rxActiveBox(day, bottle)) rxRender(day, bottle);
         if (cur.pending.length) rxFlush();
       })
