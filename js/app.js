@@ -80,6 +80,15 @@
     return !!b && !b.locked;
   }
 
+  /* Next/previous unsealed day, or 0 if there isn't one (never walks into a locked stub). */
+  function adjacentUnlocked(day, dir) {
+    const step = dir < 0 ? -1 : 1;
+    for (let d = day + step; d >= 1 && d <= 24; d += step) {
+      if (isUnlocked(d)) return d;
+    }
+    return 0;
+  }
+
   function formatUnlockDate(day) {
     const d = new Date(Date.UTC(YEAR, 11, day, 12));
     return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(d);
@@ -588,13 +597,31 @@
     return (b.badges || []).map((t) => `<span class="chip">${escapeHtml(t)}</span>`).join("");
   }
 
+  function dayNavHtml(day) {
+    const prev = adjacentUnlocked(day, -1);
+    const next = adjacentUnlocked(day, 1);
+    const prevBtn = prev
+      ? `<button class="modal-daynav-btn" type="button" data-day-goto="${prev}" aria-label="Previous unsealed day, Day ${prev}">← Day ${prev}</button>`
+      : `<button class="modal-daynav-btn is-disabled" type="button" disabled aria-label="No previous day">← Previous</button>`;
+    const nextBtn = next
+      ? `<button class="modal-daynav-btn" type="button" data-day-goto="${next}" aria-label="Next unsealed day, Day ${next}">Day ${next} →</button>`
+      : `<button class="modal-daynav-btn is-disabled" type="button" disabled aria-label="No next unsealed day">Next →</button>`;
+    return `<nav class="modal-daynav" aria-label="Day navigation">
+      ${prevBtn}
+      <span class="modal-daynav-now">Day ${day} of 24</span>
+      ${nextBtn}
+    </nav>`;
+  }
+
   function openModal(day) {
     const b = BOTTLES.find((x) => x.day === day);
     if (!b || b.locked) return;
+    const swapping = !modalRoot.hidden && !modalEl.classList.contains("theme-decoy");
     const heroStyle = b.image
       ? `style="background-image:url('${b.image}')${/^[a-z0-9% ]{1,24}$/i.test(b.imagePosition || "") ? ";background-position:" + b.imagePosition : ""}"`
       : "";
-    modalEl.className = "modal theme-" + b.theme;
+    modalEl.className = "modal theme-" + b.theme + (swapping ? " is-swapping" : "");
+    modalEl.dataset.day = String(b.day);
     const portrait = b.bottlePhoto
       ? `<figure class="bottle-frame">
             <img src="${escapeHtml(b.bottlePhoto)}" alt="${escapeHtml(b.bottlePhotoAlt || "Bottle of " + b.bottle)}" width="800" height="1200">
@@ -625,9 +652,13 @@
             </div>
           </div>
         </div>
-      </div>`;
+      </div>
+      ${dayNavHtml(b.day)}`;
     modalRoot.hidden = false;
     document.body.style.overflow = "hidden";
+    modalEl.scrollTop = 0;
+    const body = modalEl.querySelector(".modal-body");
+    if (body) body.scrollTop = 0;
     modalEl.focus();
     $("modal-close").addEventListener("click", closeModal);
     modalEl.querySelector("[data-close]").addEventListener("click", closeModal);
@@ -636,9 +667,20 @@
       showOnMap(b.day);
     });
     $("copy-link").addEventListener("click", (e) => copyDayLink(b.day, e.currentTarget));
+    modalEl.querySelectorAll("[data-day-goto]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const d = Number(btn.getAttribute("data-day-goto"));
+        if (isUnlocked(d)) openModal(d);
+      });
+    });
     bindLightbox(b);
     initReactions(b);
     setDayHash(b.day);
+    if (swapping) {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => modalEl.classList.remove("is-swapping"));
+      });
+    }
   }
 
   /* ---------- Emoji Tasting Notes ---------- */
@@ -677,15 +719,34 @@
   const RX_MAX_GRAPHEMES = 4;
   const RX_EMOJI_RE = /(?:\p{Regional_Indicator}{2}|[0-9#*]\uFE0F?\u20E3|\p{Extended_Pictographic}(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}])*(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}])*)*)/gu;
   const rxServer = {};   // "day::bottle" -> { emoji: count } as last reported by the shared sheet
-  const rxCanUndo = {};  // "day::bottle" -> true once the live Apps Script advertises api >= 2
   let rxFlushing = false;
   const rxInFlight = new Set(); // "day::bottle::emoji" while a tap is recording or POSTing
+  const rxFollowUp = new Set(); // opposite tap waiting for an in-flight POST of the same emoji to finish
+  let rxApiVersion = 0;  // 0 = unknown; >= 2 means the live Apps Script supports action=remove
+  let rxApiProbe = null;
+  try { rxApiVersion = Number(sessionStorage.getItem("whisky-advent-rx-api") || 0) || 0; } catch (_) {}
 
-  function rxNoteApi(j, day, bottle) {
-    if (j && (Number(j.api) >= 2 || j.undo === true)) rxCanUndo[rxKey(day, bottle)] = true;
+  function rxNoteApi(j) {
+    const n = j ? Number(j.api) : 0;
+    const v = (n >= 2 || (j && j.undo === true)) ? Math.max(2, n || 2) : (n > 0 ? n : 0);
+    if (v > rxApiVersion) {
+      rxApiVersion = v;
+      try { sessionStorage.setItem("whisky-advent-rx-api", String(v)); } catch (_) {}
+    }
   }
-  function rxUndoEnabled(day, bottle) {
-    return !rxUrl() || !!rxCanUndo[rxKey(day, bottle)];
+  function rxUndoEnabled() {
+    return !rxUrl() || rxApiVersion >= 2;
+  }
+  function rxEnsureApi() {
+    if (!rxUrl() || rxApiVersion >= 2) return Promise.resolve(rxApiVersion);
+    if (rxApiProbe) return rxApiProbe;
+    const url = rxUrl();
+    rxApiProbe = fetch(url + (url.indexOf("?") < 0 ? "?" : "&") + "day=1", { mode: "cors", cache: "no-store" })
+      .then((r) => r.json())
+      .then((j) => { if (j && j.ok) rxNoteApi(j); return rxApiVersion; })
+      .catch(() => rxApiVersion)
+      .then((v) => { if (v < 2) rxApiProbe = null; return v; });
+    return rxApiProbe;
   }
   function rxPendingAction(p) {
     return (p && (p.action === "remove" || p.action === "undo")) ? "remove" : "add";
@@ -852,10 +913,19 @@
     if (btn) { btn.classList.remove("pop"); void btn.offsetWidth; btn.classList.add("pop"); }
   }
 
-  function rxApplyTap(day, bottle, emoji, action) {
+  function rxPendingIndex(st, day, bottle, emoji, skipInFlightHead) {
+    const name = rxBottleName(bottle);
+    const list = st.pending || [];
+    for (let i = 0; i < list.length; i++) {
+      if (skipInFlightHead && rxFlushing && i === 0) continue;
+      const p = list[i];
+      if (p.day === day && p.emoji === emoji && (p.bottle ? p.bottle === name : true)) return i;
+    }
+    return -1;
+  }
+
+  function rxApplyLocal(st, day, bottle, emoji, action) {
     const key = rxKey(day, bottle);
-    const tapKey = key + "::" + emoji;
-    const st = rxLoad();
     const mine = Object.assign({}, rxSlot(st.mine, day, bottle));
     const local = Object.assign({}, rxSlot(st.local, day, bottle));
     if (action === "remove") {
@@ -868,6 +938,13 @@
     }
     st.mine[key] = mine;
     st.local[key] = local;
+  }
+
+  function rxApplyTap(day, bottle, emoji, action) {
+    const key = rxKey(day, bottle);
+    const tapKey = key + "::" + emoji;
+    const st = rxLoad();
+    rxApplyLocal(st, day, bottle, emoji, action);
     if (rxUrl()) st.pending.push({ day: day, bottle: bottle, emoji: emoji, action: action });
     rxSave(st);
     rxRender(day, bottle);
@@ -881,21 +958,41 @@
     bottle = rxBottleName(bottle) || rxNameForDay(day);
     const key = rxKey(day, bottle);
     const tapKey = key + "::" + emoji;
-    if (rxInFlight.has(tapKey)) { rxPop(day, bottle, emoji); return; }
     const st = rxLoad();
+
+    /* If this emoji already has an unsent pending add/remove, cancel it and revert
+       the optimistic local update. That is the undo (or re-tap) — one click, no POST. */
+    const cancelAt = rxPendingIndex(st, day, bottle, emoji, true);
+    if (cancelAt >= 0) {
+      const canceled = st.pending.splice(cancelAt, 1)[0];
+      rxApplyLocal(st, day, bottle, emoji, rxPendingAction(canceled) === "remove" ? "add" : "remove");
+      rxSave(st);
+      rxRender(day, bottle);
+      rxPop(day, bottle, emoji);
+      return;
+    }
+
+    /* A POST for this emoji is still in flight: don't swallow the click (that was
+       the "have to click twice to undo" bug). Remember the opposite action and
+       apply it as soon as the in-flight request finishes. */
+    if (rxInFlight.has(tapKey)) {
+      rxFollowUp.add(tapKey);
+      rxPop(day, bottle, emoji);
+      return;
+    }
+
     const mine = rxSlot(st.mine, day, bottle);
-    const alreadyQueued = (st.pending || []).some((p) => p.day === day && p.emoji === emoji && (p.bottle ? p.bottle === bottle : true));
-    if (alreadyQueued) { rxPop(day, bottle, emoji); if (rxUrl()) rxFlush(); return; }
     const tapped = (mine[emoji] || 0) >= 1;
     if (tapped) {
-      if (!rxUndoEnabled(day, bottle)) {
-        /* Old Apps Script ignores action and would APPEND a row on undo. Re-check
-           in case it was just redeployed; otherwise ignore the click. */
+      if (!rxUndoEnabled()) {
+        /* Old Apps Script ignores action and would APPEND a row on undo. Probe the
+           live API; if it is v2, apply this same click as the undo — no second tap. */
         if (!rxUrl()) { rxPop(day, bottle, emoji); return; }
+        if (rxApiVersion > 0 && rxApiVersion < 2) { rxPop(day, bottle, emoji); return; }
         rxInFlight.add(tapKey);
-        rxFetchCounts(day, bottle).then(() => {
+        rxEnsureApi().then(() => {
           rxInFlight.delete(tapKey);
-          if (rxUndoEnabled(day, bottle)) rxTap(day, bottle, emoji);
+          if (rxUndoEnabled()) rxTap(day, bottle, emoji);
           else rxPop(day, bottle, emoji);
         });
         return;
@@ -919,7 +1016,7 @@
       .then((j) => {
         if (!(j && j.ok)) return;
         rxServer[key] = (j.counts && j.counts[String(day)]) || {};
-        rxNoteApi(j, day, bottle);
+        rxNoteApi(j);
         if (rxActiveBox(day, bottle)) rxRender(day, bottle);
       })
       .catch(() => {});
@@ -937,11 +1034,13 @@
     const bottle = rxBottleName(next.bottle) || rxNameForDay(day);
     const action = rxPendingAction(next);
     /* Never send action=remove to a pre-v2 Apps Script: it would append a row. */
-    if (action === "remove" && !rxCanUndo[rxKey(day, bottle)]) {
+    if (action === "remove" && rxApiVersion < 2) {
       rxFlushing = false;
+      rxEnsureApi().then(() => { if (rxApiVersion >= 2) rxFlush(); });
       return;
     }
     const body = { day: day, bottle: bottle, emoji: next.emoji, action: action };
+    const tapKey = rxKey(day, bottle) + "::" + next.emoji;
     fetch(url, { method: "POST", mode: "cors", redirect: "follow", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
       .then((r) => r.json())
       .then((j) => {
@@ -949,13 +1048,24 @@
         if (j && (j.ok || j.error === "bad emoji" || j.error === "bad day" || j.error === "day full" || j.error === "bad action")) cur.pending.shift();
         rxSave(cur);
         if (j && j.ok && j.counts) rxServer[rxKey(day, bottle)] = j.counts;
-        if (j && j.ok) rxNoteApi(j, day, bottle);
+        if (j && j.ok) rxNoteApi(j);
         rxFlushing = false;
-        rxInFlight.delete(rxKey(day, bottle) + "::" + next.emoji);
+        rxInFlight.delete(tapKey);
         if (rxActiveBox(day, bottle)) rxRender(day, bottle);
-        if (cur.pending.length) rxFlush();
+        if (rxFollowUp.has(tapKey)) {
+          rxFollowUp.delete(tapKey);
+          rxTap(day, bottle, next.emoji);
+        }
+        if (rxLoad().pending.length) rxFlush();
       })
-      .catch(() => { rxFlushing = false; });
+      .catch(() => {
+        rxFlushing = false;
+        rxInFlight.delete(tapKey);
+        if (rxFollowUp.has(tapKey)) {
+          rxFollowUp.delete(tapKey);
+          rxTap(day, bottle, next.emoji);
+        }
+      });
   }
 
   function initReactions(b) {
@@ -1159,6 +1269,7 @@
     closeLightbox();
     modalRoot.hidden = true;
     modalEl.innerHTML = "";
+    delete modalEl.dataset.day;
     document.body.style.overflow = "";
     if (!keepHash) clearDayHash();
   }
@@ -1166,12 +1277,31 @@
   modalRoot.addEventListener("click", (e) => {
     if (e.target === modalRoot) closeModal();
   });
+  function typingInField(el) {
+    if (!el) return false;
+    if (el.isContentEditable) return true;
+    if (el.closest && el.closest("input, textarea, select, [contenteditable='true']")) return true;
+    const tag = (el.tagName || "").toLowerCase();
+    return tag === "input" || tag === "textarea" || tag === "select";
+  }
+
   document.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape") return;
-    if (isLightboxOpen()) { closeLightbox(); return; }
-    const openPicker = modalEl && modalEl.querySelector("[data-rx-picker]:not([hidden])");
-    if (openPicker) { openPicker.hidden = true; return; }
-    if (!modalRoot.hidden) closeModal();
+    if (e.key === "Escape") {
+      if (isLightboxOpen()) { closeLightbox(); return; }
+      const openPicker = modalEl && modalEl.querySelector("[data-rx-picker]:not([hidden])");
+      if (openPicker) { openPicker.hidden = true; return; }
+      if (!modalRoot.hidden) closeModal();
+      return;
+    }
+    if (modalRoot.hidden || isLightboxOpen() || modalEl.classList.contains("theme-decoy")) return;
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    if (typingInField(e.target)) return;
+    const day = Number(modalEl.dataset.day);
+    if (!(day >= 1 && day <= 24)) return;
+    const dest = adjacentUnlocked(day, e.key === "ArrowLeft" ? -1 : 1);
+    if (!dest) return;
+    e.preventDefault();
+    openModal(dest);
   });
 
   /* ---------- map ---------- */
@@ -1558,6 +1688,7 @@
   }
   window.addEventListener("hashchange", () => checkUrl(false));
   setTimeout(() => checkUrl(true), 350);
+  rxEnsureApi();
 
   try {
     console.log("%c👀 Looking in DevTools? Try calling unlockAll()...", "font-size:16px;font-weight:700;color:#e0b25a;background:#1a0e0a;padding:6px 10px;border:1px solid #e0b25a");

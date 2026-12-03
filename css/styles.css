@@ -456,10 +456,9 @@ a { color: var(--gold); }
   width: min(720px, 100%);
   max-height: min(92vh, 900px);
   max-height: min(92dvh, 900px);
-  overflow-x: hidden;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
   background: #1e1310;
   color: var(--cream);
   border-radius: 22px;
@@ -469,32 +468,44 @@ a { color: var(--gold); }
   scrollbar-width: thin;
   scrollbar-color: rgba(212, 168, 83, 0.22) transparent;
 }
+.modal-hero,
+.modal-body,
+.modal-daynav { transition: opacity 0.2s ease; }
+.modal.is-swapping .modal-hero,
+.modal.is-swapping .modal-body,
+.modal.is-swapping .modal-daynav { opacity: 0; }
 .modal::-webkit-scrollbar,
+.modal-body::-webkit-scrollbar,
 .rx-picker::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 .modal::-webkit-scrollbar-track,
+.modal-body::-webkit-scrollbar-track,
 .rx-picker::-webkit-scrollbar-track {
   background: transparent;
 }
 .modal::-webkit-scrollbar-thumb,
+.modal-body::-webkit-scrollbar-thumb,
 .rx-picker::-webkit-scrollbar-thumb {
   background: rgba(212, 168, 83, 0.22);
   border-radius: 99px;
   border: 0;
 }
 .modal::-webkit-scrollbar-thumb:hover,
+.modal-body::-webkit-scrollbar-thumb:hover,
 .rx-picker::-webkit-scrollbar-thumb:hover {
   background: rgba(212, 168, 83, 0.42);
 }
 .modal::-webkit-scrollbar-button,
+.modal-body::-webkit-scrollbar-button,
 .rx-picker::-webkit-scrollbar-button {
   display: none;
   width: 0;
   height: 0;
 }
 .modal::-webkit-scrollbar-corner,
+.modal-body::-webkit-scrollbar-corner,
 .rx-picker::-webkit-scrollbar-corner {
   background: transparent;
 }
@@ -504,6 +515,7 @@ a { color: var(--gold); }
 }
 .modal-hero {
   position: relative;
+  flex: 0 0 auto;
   min-height: 200px;
   background-size: cover;
   background-position: center;
@@ -544,7 +556,17 @@ a { color: var(--gold); }
   color: #fff;
   font-size: 1.2rem;
 }
-.modal-body { padding: 1.15rem 1.3rem calc(2rem + env(safe-area-inset-bottom, 0px)); }
+.modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 1.15rem 1.3rem 1.2rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212, 168, 83, 0.22) transparent;
+}
 .credit {
   font-size: 0.92rem;
   color: var(--cream-dim);
@@ -629,6 +651,59 @@ a { color: var(--gold); }
 .note-list { margin: 0 0 1rem; padding-left: 1.1rem; }
 .note-list li { margin: 0 0 0.4rem; }
 .modal-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.4rem; }
+
+.modal-daynav {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.65rem 1rem 0.75rem;
+  border-top: 1px solid rgba(224,178,90,0.18);
+  background: linear-gradient(180deg, rgba(24,15,12,0.96), rgba(14,8,6,0.98));
+}
+.modal-daynav-btn {
+  appearance: none;
+  justify-self: start;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--gold-2);
+  background: transparent;
+  border: 1px solid rgba(224,178,90,0.32);
+  border-radius: 999px;
+  padding: 0.42rem 0.85rem;
+  min-height: 38px;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.modal-daynav-btn[data-day-goto]:last-child,
+.modal-daynav-btn:last-child { justify-self: end; }
+.modal-daynav-btn:hover:not(:disabled),
+.modal-daynav-btn:focus-visible:not(:disabled) {
+  background: rgba(224,178,90,0.12);
+  border-color: rgba(224,178,90,0.5);
+  outline: none;
+}
+.modal-daynav-btn:disabled,
+.modal-daynav-btn.is-disabled {
+  opacity: 0.4;
+  cursor: default;
+  color: rgba(187,168,144,0.75);
+  border-color: rgba(224,178,90,0.14);
+}
+.modal-daynav-now {
+  font-family: var(--font-ui);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(187,168,144,0.7);
+  text-align: center;
+  white-space: nowrap;
+}
 
 /* Themed hero washes for days without (or under) photos */
 .theme-nulu .modal-hero { background-color: #3a1c10; }
@@ -940,6 +1015,17 @@ a { color: var(--gold); }
     border-radius: 16px;
   }
   .modal-hero { min-height: 132px; padding: 0.85rem 1.05rem 0.8rem; }
+  .modal-body { padding: 1rem 1.05rem 1rem; }
+  .modal-daynav {
+    padding: 0.55rem 0.75rem max(0.65rem, env(safe-area-inset-bottom, 0px));
+    gap: 0.35rem;
+  }
+  .modal-daynav-btn {
+    font-size: 0.72rem;
+    padding: 0.4rem 0.7rem;
+    min-height: 42px;
+  }
+  .modal-daynav-now { font-size: 0.58rem; letter-spacing: 0.1em; }
   .bottle-frame {
     max-width: 200px;
     padding: 0.5rem 0.5rem 0.4rem;
@@ -1125,7 +1211,12 @@ a { color: var(--gold); }
   .rx-picker { max-width: 100%; margin-left: 0; margin-right: 0; }
   .rx-hint { font-size: 0.6rem; }
 }
-@media (prefers-reduced-motion: reduce) { .rx.pop { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .rx.pop { animation: none; }
+  .modal-hero,
+.modal-body,
+.modal-daynav { transition: none; }
+}
 
 /* ---------- About the Distillery ---------- */
 .about-distillery {
