@@ -1,11 +1,11 @@
 /* The Whisky Advent -- published data. Future doors are sealed stubs; nothing to see here. */
-window.BUILD_MAX_DAY = 2;
+window.BUILD_MAX_DAY = 3;
 window.WHISKY_ADVENT = {
   "year": 2026,
   "timezone": "America/Los_Angeles",
   "startDate": "2026-12-01",
   "title": "The Whisky Advent",
-  "buildMaxDay": 2,
+  "buildMaxDay": 3,
   "bottles": [
     {
       "day": 1,
@@ -85,14 +85,51 @@ window.WHISKY_ADVENT = {
     },
     {
       "day": 3,
-      "locked": true,
-      "unlockDate": "2026-12-03",
-      "contributor": "Reza Zarebidaky"
+      "date": "2026-12-03",
+      "contributor": "Reza Zarebidaky",
+      "bottle": "Yellow Spot",
+      "bottleShort": "Yellow Spot",
+      "style": "Single Pot Still Irish Whiskey",
+      "distillery": "Midleton Distillery",
+      "location": "Midleton, County Cork",
+      "region": "Ireland",
+      "country": "Ireland",
+      "lat": 51.9136,
+      "lng": -8.1686,
+      "theme": "ireland",
+      "hasNotes": true,
+      "noteSource": "contributor",
+      "notes": [
+        {
+          "type": "p",
+          "text": "I first discovered this line of Irish whiskey during a trip to Ireland, where I tried another variant, Green Spot, at a bar. I enjoyed it enough that I ended up picking up Yellow Spot at duty-free on my way home, since it’s a more premium offering in the lineup."
+        },
+        {
+          "type": "p",
+          "text": "It’s aged for at least 12 years in three different types of casks: American bourbon, Spanish sherry and Spanish Málaga wine. The whiskey from these casks is then blended together before bottling."
+        },
+        {
+          "type": "p",
+          "text": "Even though it’s 46% it’s smooth and easy to drink and makes for a great sipping whiskey. It’s a bit sweet and fruity up front with notes of apples and peaches, follow by a bit of vanilla. Towards the end, you get a bit more notes of apple and warmth but without much of an alcohol burn. I usually prefer my whiskey on the rocks, but I’d suggest this one neat to appreciate the flavours. Hope you enjoy!"
+        }
+      ],
+      "bottlePhoto": "img/bottles/day03-yellowspot.jpg",
+      "bottlePhotoAlt": "Bottle of Yellow Spot",
+      "specs": {
+        "strength": "92 proof · 46% ABV",
+        "age": "12 years",
+        "cask": "American oak ex-bourbon, Spanish sherry butts & Malaga casks"
+      },
+      "specsSource": "bottle label + producer",
+      "distilleryNote": "Yellow Spot is made at Midleton Distillery in County Cork and bottled by Irish Distillers. The name goes back to Mitchell & Son, a Dublin wine and spirit merchant that had whiskey casks filled and aged in its cellars, then marked them with a daub of paint. Yellow was the colour for the 12-year-old, and the brand was brought back after years out of sight.",
+      "image": "img/illustrations/day03-yellow-spot-ireland.jpg",
+      "imageAlt": "Vintage gouache illustration of a cozy Irish pub bar at golden hour, with a neat Glencairn of amber whiskey beside sliced apples, a ripe peach, and vanilla beans, three oak casks behind the bar (one marked with a bright yellow painted spot), a vintage leather suitcase by the window, and misty emerald Irish hills at sunset"
     },
     {
       "day": 4,
       "locked": true,
-      "unlockDate": "2026-12-04"
+      "unlockDate": "2026-12-04",
+      "contributor": "Steven Corcoran"
     },
     {
       "day": 5,
