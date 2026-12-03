@@ -677,8 +677,19 @@
   const RX_MAX_GRAPHEMES = 4;
   const RX_EMOJI_RE = /(?:\p{Regional_Indicator}{2}|[0-9#*]\uFE0F?\u20E3|\p{Extended_Pictographic}(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}])*(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}])*)*)/gu;
   const rxServer = {};   // "day::bottle" -> { emoji: count } as last reported by the shared sheet
+  const rxCanUndo = {};  // "day::bottle" -> true once the live Apps Script advertises api >= 2
   let rxFlushing = false;
   const rxInFlight = new Set(); // "day::bottle::emoji" while a tap is recording or POSTing
+
+  function rxNoteApi(j, day, bottle) {
+    if (j && (Number(j.api) >= 2 || j.undo === true)) rxCanUndo[rxKey(day, bottle)] = true;
+  }
+  function rxUndoEnabled(day, bottle) {
+    return !rxUrl() || !!rxCanUndo[rxKey(day, bottle)];
+  }
+  function rxPendingAction(p) {
+    return (p && (p.action === "remove" || p.action === "undo")) ? "remove" : "add";
+  }
 
   function rxUrl() { return typeof window.WHISKY_REACTIONS_URL === "string" ? window.WHISKY_REACTIONS_URL.trim() : ""; }
   function rxLoad() {
@@ -729,7 +740,10 @@
     const name = rxBottleName(bottle);
     if (rxUrl() && rxServer[key]) {
       add(rxServer[key]);
-      st.pending.filter((p) => p.day === day && (p.bottle ? p.bottle === name : true)).forEach((p) => { out[p.emoji] = (out[p.emoji] || 0) + 1; });
+      st.pending.filter((p) => p.day === day && (p.bottle ? p.bottle === name : true)).forEach((p) => {
+        const d = rxPendingAction(p) === "remove" ? -1 : 1;
+        out[p.emoji] = Math.max(0, (out[p.emoji] || 0) + d);
+      });
     } else {
       add(rxSlot(st.local, day, bottle));
     }
@@ -764,19 +778,20 @@
     RX_QUICK.concat(extras).forEach((e) => {
       const n = counts[e] || 0, me = mine[e] || 0;
       const tapped = me > 0;
+      const canUndo = tapped && rxUndoEnabled(day, bottle);
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "rx" + (tapped ? " is-mine" : "") + (n ? "" : " is-zero");
+      btn.className = "rx" + (tapped ? " is-mine" : "") + (n ? "" : " is-zero") + (tapped && rxUrl() && !canUndo ? " is-locked" : "");
       btn.dataset.emoji = e;
       btn.setAttribute("aria-pressed", tapped ? "true" : "false");
       const tip = RX_LABELS[e] || "Custom tasting note";
-      const stateTip = tapped ? tip + " · already tapped" : tip;
+      const stateTip = tapped ? (canUndo ? tip + " · click again to undo" : tip + " · already tapped") : tip;
       btn.dataset.tooltip = stateTip;
       btn.title = stateTip;
       const bits = [tip];
       if (n) bits.push(n + (n === 1 ? " reaction" : " reactions"));
       else bits.push("no reactions yet");
-      if (tapped) bits.push("already tapped on this device");
+      if (tapped) bits.push(canUndo ? "click again to undo" : "already tapped on this device");
       btn.setAttribute("aria-label", bits.join(", "));
       const em = document.createElement("span"); em.className = "rx-e"; em.textContent = e;
       const ct = document.createElement("span"); ct.className = "rx-n"; ct.textContent = n ? String(n) : "";
@@ -837,6 +852,30 @@
     if (btn) { btn.classList.remove("pop"); void btn.offsetWidth; btn.classList.add("pop"); }
   }
 
+  function rxApplyTap(day, bottle, emoji, action) {
+    const key = rxKey(day, bottle);
+    const tapKey = key + "::" + emoji;
+    const st = rxLoad();
+    const mine = Object.assign({}, rxSlot(st.mine, day, bottle));
+    const local = Object.assign({}, rxSlot(st.local, day, bottle));
+    if (action === "remove") {
+      delete mine[emoji];
+      local[emoji] = Math.max(0, (local[emoji] || 0) - 1);
+      if (!local[emoji]) delete local[emoji];
+    } else {
+      mine[emoji] = 1;
+      local[emoji] = (local[emoji] || 0) + 1;
+    }
+    st.mine[key] = mine;
+    st.local[key] = local;
+    if (rxUrl()) st.pending.push({ day: day, bottle: bottle, emoji: emoji, action: action });
+    rxSave(st);
+    rxRender(day, bottle);
+    rxPop(day, bottle, emoji);
+    if (rxUrl()) rxFlush();
+    else rxInFlight.delete(tapKey);
+  }
+
   function rxTap(day, bottle, emoji) {
     if (!rxValid(emoji) || !(day >= 1 && day <= 24) || !isUnlocked(day)) return;
     bottle = rxBottleName(bottle) || rxNameForDay(day);
@@ -844,21 +883,29 @@
     const tapKey = key + "::" + emoji;
     if (rxInFlight.has(tapKey)) { rxPop(day, bottle, emoji); return; }
     const st = rxLoad();
-    const mine = Object.assign({}, rxSlot(st.mine, day, bottle));
+    const mine = rxSlot(st.mine, day, bottle);
     const alreadyQueued = (st.pending || []).some((p) => p.day === day && p.emoji === emoji && (p.bottle ? p.bottle === bottle : true));
-    if ((mine[emoji] || 0) >= RX_MAX_TAPS || alreadyQueued) { rxPop(day, bottle, emoji); return; }
+    if (alreadyQueued) { rxPop(day, bottle, emoji); if (rxUrl()) rxFlush(); return; }
+    const tapped = (mine[emoji] || 0) >= 1;
+    if (tapped) {
+      if (!rxUndoEnabled(day, bottle)) {
+        /* Old Apps Script ignores action and would APPEND a row on undo. Re-check
+           in case it was just redeployed; otherwise ignore the click. */
+        if (!rxUrl()) { rxPop(day, bottle, emoji); return; }
+        rxInFlight.add(tapKey);
+        rxFetchCounts(day, bottle).then(() => {
+          rxInFlight.delete(tapKey);
+          if (rxUndoEnabled(day, bottle)) rxTap(day, bottle, emoji);
+          else rxPop(day, bottle, emoji);
+        });
+        return;
+      }
+      rxInFlight.add(tapKey);
+      rxApplyTap(day, bottle, emoji, "remove");
+      return;
+    }
     rxInFlight.add(tapKey);
-    mine[emoji] = 1;
-    st.mine[key] = mine;
-    const local = Object.assign({}, rxSlot(st.local, day, bottle));
-    local[emoji] = (local[emoji] || 0) + 1;
-    st.local[key] = local;
-    if (rxUrl()) st.pending.push({ day: day, bottle: bottle, emoji: emoji });
-    rxSave(st);
-    rxRender(day, bottle);
-    rxPop(day, bottle, emoji);
-    if (rxUrl()) rxFlush();
-    else rxInFlight.delete(tapKey);
+    rxApplyTap(day, bottle, emoji, "add");
   }
 
   function rxFetchCounts(day, bottle) {
@@ -872,6 +919,7 @@
       .then((j) => {
         if (!(j && j.ok)) return;
         rxServer[key] = (j.counts && j.counts[String(day)]) || {};
+        rxNoteApi(j, day, bottle);
         if (rxActiveBox(day, bottle)) rxRender(day, bottle);
       })
       .catch(() => {});
@@ -887,14 +935,21 @@
     const next = st.pending[0];
     const day = next.day;
     const bottle = rxBottleName(next.bottle) || rxNameForDay(day);
-    const body = { day: day, bottle: bottle, emoji: next.emoji };
+    const action = rxPendingAction(next);
+    /* Never send action=remove to a pre-v2 Apps Script: it would append a row. */
+    if (action === "remove" && !rxCanUndo[rxKey(day, bottle)]) {
+      rxFlushing = false;
+      return;
+    }
+    const body = { day: day, bottle: bottle, emoji: next.emoji, action: action };
     fetch(url, { method: "POST", mode: "cors", redirect: "follow", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })
       .then((r) => r.json())
       .then((j) => {
         const cur = rxLoad();
-        if (j && (j.ok || j.error === "bad emoji" || j.error === "bad day" || j.error === "day full")) cur.pending.shift();
+        if (j && (j.ok || j.error === "bad emoji" || j.error === "bad day" || j.error === "day full" || j.error === "bad action")) cur.pending.shift();
         rxSave(cur);
         if (j && j.ok && j.counts) rxServer[rxKey(day, bottle)] = j.counts;
+        if (j && j.ok) rxNoteApi(j, day, bottle);
         rxFlushing = false;
         rxInFlight.delete(rxKey(day, bottle) + "::" + next.emoji);
         if (rxActiveBox(day, bottle)) rxRender(day, bottle);
