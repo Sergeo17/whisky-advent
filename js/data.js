@@ -1,11 +1,11 @@
 /* The Whisky Advent -- published data. Future doors are sealed stubs; nothing to see here. */
-window.BUILD_MAX_DAY = 3;
+window.BUILD_MAX_DAY = 4;
 window.WHISKY_ADVENT = {
   "year": 2026,
   "timezone": "America/Los_Angeles",
   "startDate": "2026-12-01",
   "title": "The Whisky Advent",
-  "buildMaxDay": 3,
+  "buildMaxDay": 4,
   "bottles": [
     {
       "day": 1,
@@ -127,14 +127,56 @@ window.WHISKY_ADVENT = {
     },
     {
       "day": 4,
-      "locked": true,
-      "unlockDate": "2026-12-04",
-      "contributor": "Steven Corcoran"
+      "date": "2026-12-04",
+      "contributor": "Steven Corcoran",
+      "bottle": "GlenDronach Ode to the Dark",
+      "bottleShort": "GlenDronach Ode to the Dark",
+      "style": "Sherried Highland Single Malt",
+      "distillery": "The GlenDronach Distillery",
+      "location": "Forgue, Aberdeenshire",
+      "region": "Highland",
+      "country": "Scotland",
+      "lat": 57.4847,
+      "lng": -2.6275,
+      "theme": "sherry-cellar",
+      "hasNotes": true,
+      "noteSource": "contributor",
+      "notes": [
+        {
+          "type": "p",
+          "text": "This scotch is one of three in Glendroanch’s “Ode” series, all of which are aged in sherry casks (Oloroso and Pedro Ximenez)."
+        },
+        {
+          "type": "p",
+          "text": "Ode to the Dark has notes of dark fruits like plum and black cherry, chocolate, and coffee. The other two are Ode to the Valley and Ode to the Ember."
+        },
+        {
+          "type": "p",
+          "text": "I discovered this series just after its first release while on a scotch distillery tour around Scotland last year. All three are great, but Ode to the dark is easily my favorite whiskey."
+        },
+        {
+          "type": "pullquote",
+          "text": "Fantastic Shit",
+          "attribution": "Guy at the whiskey shop"
+        }
+      ],
+      "bottlePhoto": "img/bottles/day04-glendronach.jpg",
+      "bottlePhotoAlt": "Bottle of GlenDronach Ode to the Dark",
+      "specs": {
+        "strength": "101.6 proof · 50.8% ABV",
+        "age": "No age statement",
+        "cask": "Pedro Ximénez sherry casks"
+      },
+      "specsSource": "producer",
+      "distilleryNote": "GlenDronach sits in the Forgue valley in Aberdeenshire, in the Highlands, and was founded in 1826. The name comes from the Gaelic for a glen of brambles, and the distillery has built its reputation on maturing whisky in sherry casks.",
+      "image": "img/illustrations/day04-glendronach.jpg",
+      "imageAlt": "A stone Highland distillery at sunset with its cellar door open on sherry casks, a Glencairn of dark mahogany whisky beside dark chocolate, coffee beans and brambles."
     },
     {
       "day": 5,
       "locked": true,
-      "unlockDate": "2026-12-05"
+      "unlockDate": "2026-12-05",
+      "contributor": "Michael Ingraham"
     },
     {
       "day": 6,

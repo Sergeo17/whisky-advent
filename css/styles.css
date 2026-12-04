@@ -717,6 +717,11 @@ a { color: var(--gold); }
     radial-gradient(800px 200px at 50% 100%, #2e6b45, transparent 60%),
     linear-gradient(180deg, #87a889, #1e3a2f);
 }
+.theme-sherry-cellar .modal-hero {
+  background-image: linear-gradient(180deg, rgba(40,10,10,0.2), rgba(10,6,8,0.85)),
+    radial-gradient(circle at 20% 40%, #5a2018, transparent 45%),
+    linear-gradient(160deg, #1a0c0c, #2a1018);
+}
 
 @media (prefers-reduced-motion: reduce) {
   .flake,
@@ -729,6 +734,7 @@ a { color: var(--gold); }
 /* Unlocked door backdrops when there is no custom illustration */
 .door.theme-kentucky.is-open .door-face { background-image: linear-gradient(180deg, rgba(0,0,0,.05) 20%, rgba(12,6,4,.88) 80%), repeating-linear-gradient(90deg, #4a2c16 0 14px, #3a2210 14px 18px); }
 .door.theme-ireland.is-open .door-face { background-image: linear-gradient(180deg, rgba(0,0,0,.05) 20%, rgba(12,6,4,.88) 80%), linear-gradient(180deg, #87a889, #1e3a2f); }
+.door.theme-sherry-cellar.is-open .door-face { background-image: linear-gradient(180deg, rgba(0,0,0,.05) 20%, rgba(12,6,4,.88) 80%), radial-gradient(circle at 20% 40%, #5a2018, #1a0c0c); }
 
 .door .bottle { overflow-wrap: anywhere; }
 
