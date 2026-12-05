@@ -1509,19 +1509,29 @@
     setTimeout(() => { if (map) map.invalidateSize(); }, 250);
   }
 
+  function formatMiles(miles) {
+    if (!miles) return "0";
+    return miles >= 100 ? Math.round(miles).toLocaleString() : miles.toFixed(0);
+  }
+
+  function lastHopMiles(list) {
+    const hop = hopEndpoints(null, list);
+    return hop ? haversineMiles(hop.from, hop.to) : 0;
+  }
+
   function renderStats(now) {
     const list = visitedBottles(now);
     const miles = routeMiles(list);
-    const km = miles * 1.609344;
+    const hopMi = lastHopMiles(list);
     const countries = new Set(list.map((b) => b.country));
     const open = list.length;
-        const items = [
-      { n: String(open), l: open === 1 ? "Stop visited" : "Stops visited" },
-      { n: miles ? (miles >= 100 ? Math.round(miles).toLocaleString() : miles.toFixed(0)) : "0", l: "Miles flown" },
-      { n: km ? (km >= 100 ? Math.round(km).toLocaleString() : km.toFixed(0)) : "0", l: "Kilometers" },
-      { n: String(countries.size), l: countries.size === 1 ? "Country" : "Countries" },
+    const items = [
+      { n: String(open), l: open === 1 ? "Stop visited" : "Stops visited", cls: "stat-stops" },
+      { n: formatMiles(miles), l: "Miles flown", cls: "stat-miles" },
+      { n: formatMiles(hopMi), l: "Last hop", cls: "stat-hop" },
+      { n: String(countries.size), l: countries.size === 1 ? "Country" : "Countries", cls: "stat-countries" },
     ];
-    statsEl.innerHTML = items.map((s) => `<div class="stat"><div class="n">${s.n}</div><div class="l">${s.l}</div></div>`).join("");
+    statsEl.innerHTML = items.map((s) => `<div class="stat ${s.cls}"><div class="n">${s.n}</div><div class="l">${s.l}</div></div>`).join("");
   }
 
   function showOnMap(day) {
@@ -1618,7 +1628,7 @@
 
   makeSnow();
   renderAll();
-  window.WHISKY_MAP = { fitHop, fitFullRoute, hopEndpoints, flightArc, bowFraction, greatCircle, mapFitPadding, getMap: () => map };
+  window.WHISKY_MAP = { fitHop, fitFullRoute, hopEndpoints, flightArc, bowFraction, greatCircle, mapFitPadding, formatMiles, lastHopMiles, routeMiles, getMap: () => map };
 
   /* ======================================================================
    *  Anti-peek honeypots. Every road leads to the Jack Daniel's decoy.

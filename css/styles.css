@@ -335,7 +335,16 @@ a { color: var(--gold); }
 }
 @media (max-width: 640px) {
   .doors { grid-template-columns: repeat(2, 1fr); }
-  .stats { grid-template-columns: repeat(2, 1fr); }
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-areas:
+      "stops countries"
+      "miles hop";
+  }
+  .stat-stops { grid-area: stops; }
+  .stat-miles { grid-area: miles; }
+  .stat-hop { grid-area: hop; }
+  .stat-countries { grid-area: countries; }
 }
 
 .door {
