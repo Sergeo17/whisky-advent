@@ -252,8 +252,61 @@
     return bounds;
   }
 
-  function hopPad() {
-    return window.innerWidth < 640 ? [36, 36] : [56, 64];
+  /* Padding so pins, the sleigh, and the route never sit under Leaflet
+     controls or any in-map overlay (header stats and the toolbar below
+     the map are outside the canvas and must not inflate padding). */
+  function mapFitPadding() {
+    const mapEl = map && map.getContainer();
+    const mr = mapEl ? mapEl.getBoundingClientRect() : null;
+    const base = window.innerWidth < 640 ? 36 : 52;
+    let top = base, right = base, bottom = base, left = base;
+
+    function addOverlay(el, inset) {
+      if (!el || !mr) return;
+      const r = el.getBoundingClientRect();
+      if (r.width < 1 || r.height < 1) return;
+      const ox = Math.min(r.right, mr.right) - Math.max(r.left, mr.left);
+      const oy = Math.min(r.bottom, mr.bottom) - Math.max(r.top, mr.top);
+      /* Require a real interior overlap, not a shared edge with a sibling toolbar. */
+      if (ox < 2 || oy < 2) return;
+      const gap = inset == null ? 12 : inset;
+      const midX = (mr.left + mr.right) / 2;
+      const midY = (mr.top + mr.bottom) / 2;
+      const cx = (r.left + r.right) / 2;
+      const cy = (r.top + r.bottom) / 2;
+      const fracW = ox / Math.max(1, mr.width);
+      const fracH = oy / Math.max(1, mr.height);
+      const padX = cx >= midX
+        ? Math.round(mr.right - r.left) + gap
+        : Math.round(r.right - mr.left) + gap;
+      const padY = cy <= midY
+        ? Math.round(r.bottom - mr.top) + gap
+        : Math.round(mr.bottom - r.top) + gap;
+      /* Side bars (zoom) pad only X; top/bottom bars pad only Y; corner blocks pad both. */
+      const sideBar = fracH > fracW * 1.6;
+      const endBar = fracW > fracH * 1.6;
+      if (!endBar) {
+        if (cx >= midX) right = Math.max(right, padX);
+        else left = Math.max(left, padX);
+      }
+      if (!sideBar) {
+        if (cy <= midY) top = Math.max(top, padY);
+        else bottom = Math.max(bottom, padY);
+      }
+    }
+
+    if (mapEl) {
+      addOverlay(mapEl.querySelector(".leaflet-control-zoom"), 10);
+      addOverlay(mapEl.querySelector(".leaflet-control-attribution"), 8);
+    }
+    addOverlay(document.querySelector(".map-tools"), 12);
+
+    const maxX = mr ? Math.max(base, Math.round(mr.width * 0.28)) : 120;
+    const maxY = mr ? Math.max(base, Math.round(mr.height * 0.28)) : 120;
+    return {
+      paddingTopLeft: [Math.min(left, maxX), Math.min(top, maxY)],
+      paddingBottomRight: [Math.min(right, maxX), Math.min(bottom, maxY)],
+    };
   }
 
   function updateMapTools() {
@@ -276,7 +329,7 @@
     focusedDay = hop.to.day;
     const bounds = hopBounds(hop.from, hop.to);
     const animate = !opts || opts.animate !== false;
-    const args = { padding: hopPad(), maxZoom: 9, duration: 0.85, animate: animate };
+    const args = { ...mapFitPadding(), maxZoom: 9, duration: 0.85, animate: animate };
     if (animate) map.flyToBounds(bounds, args);
     else map.fitBounds(bounds, args);
     updateMapTools();
@@ -294,8 +347,7 @@
     }
     const boundPts = routeStops(list).map((b) => [b.lat, b.lng]);
     if (mysteryLatLng) boundPts.push(mysteryLatLng);
-    const pad = window.innerWidth < 640 ? [28, 24] : [48, 48];
-    const args = { padding: pad, maxZoom: 4.5, duration: 0.9, animate: animate };
+    const args = { ...mapFitPadding(), maxZoom: 4.5, duration: 0.9, animate: animate };
     if (animate) map.flyToBounds(L.latLngBounds(boundPts), args);
     else map.fitBounds(L.latLngBounds(boundPts), args);
     updateMapTools();
@@ -1525,7 +1577,7 @@
     const first = pts[0];
     sleighMarker.setLatLng(first);
     mapFocus = "full";
-    map.fitBounds(L.latLngBounds(pts), { padding: [36, 36], maxZoom: 4.5 });
+    map.fitBounds(L.latLngBounds(pts), { ...mapFitPadding(), maxZoom: 4.5 });
     updateMapTools();
     animFrame = requestAnimationFrame(tick);
   }
@@ -1566,7 +1618,7 @@
 
   makeSnow();
   renderAll();
-  window.WHISKY_MAP = { fitHop, fitFullRoute, hopEndpoints, flightArc, bowFraction, greatCircle, getMap: () => map };
+  window.WHISKY_MAP = { fitHop, fitFullRoute, hopEndpoints, flightArc, bowFraction, greatCircle, mapFitPadding, getMap: () => map };
 
   /* ======================================================================
    *  Anti-peek honeypots. Every road leads to the Jack Daniel's decoy.
