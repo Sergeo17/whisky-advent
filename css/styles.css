@@ -779,6 +779,10 @@ a { color: var(--gold); }
     radial-gradient(circle at 20% 40%, #5a2018, transparent 45%),
     linear-gradient(160deg, #1a0c0c, #2a1018);
 }
+.theme-tennessee .modal-hero {
+  background-image: linear-gradient(180deg, rgba(40,20,8,0.2), rgba(10,6,4,0.8)),
+    linear-gradient(180deg, #c4a46a 0 40%, #3d5a32 40% 70%, #2a3a28 70%);
+}
 
 @media (prefers-reduced-motion: reduce) {
   .flake,
@@ -792,6 +796,7 @@ a { color: var(--gold); }
 .door.theme-kentucky.is-open .door-face { background-image: linear-gradient(180deg, rgba(0,0,0,.05) 20%, rgba(12,6,4,.88) 80%), repeating-linear-gradient(90deg, #4a2c16 0 14px, #3a2210 14px 18px); }
 .door.theme-ireland.is-open .door-face { background-image: linear-gradient(180deg, rgba(0,0,0,.05) 20%, rgba(12,6,4,.88) 80%), linear-gradient(180deg, #87a889, #1e3a2f); }
 .door.theme-sherry-cellar.is-open .door-face { background-image: linear-gradient(180deg, rgba(0,0,0,.05) 20%, rgba(12,6,4,.88) 80%), radial-gradient(circle at 20% 40%, #5a2018, #1a0c0c); }
+.door.theme-tennessee.is-open .door-face { background-image: linear-gradient(180deg, rgba(0,0,0,.05) 20%, rgba(12,6,4,.88) 80%), linear-gradient(180deg, #c4a46a, #3d5a32); }
 
 .door .bottle { overflow-wrap: anywhere; }
 

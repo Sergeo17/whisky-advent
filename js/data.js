@@ -1,11 +1,11 @@
 /* The Whisky Advent -- published data. Future doors are sealed stubs; nothing to see here. */
-window.BUILD_MAX_DAY = 4;
+window.BUILD_MAX_DAY = 5;
 window.WHISKY_ADVENT = {
   "year": 2026,
   "timezone": "America/Los_Angeles",
   "startDate": "2026-12-01",
   "title": "The Whisky Advent",
-  "buildMaxDay": 4,
+  "buildMaxDay": 5,
   "bottles": [
     {
       "day": 1,
@@ -174,14 +174,46 @@ window.WHISKY_ADVENT = {
     },
     {
       "day": 5,
-      "locked": true,
-      "unlockDate": "2026-12-05",
-      "contributor": "Michael Ingraham"
+      "date": "2026-12-05",
+      "contributor": "Michael Ingraham",
+      "bottle": "Uncle Nearest",
+      "bottleShort": "Uncle Nearest",
+      "style": "Tennessee Whiskey",
+      "distillery": "Nearest Green Distillery",
+      "location": "Shelbyville, Tennessee",
+      "region": "Tennessee",
+      "country": "United States",
+      "lat": 35.5782706,
+      "lng": -86.4444051,
+      "theme": "tennessee",
+      "hasNotes": true,
+      "noteSource": "contributor",
+      "notes": [
+        {
+          "type": "p",
+          "text": "Barrel No. 2243 left Shelbyville at 123.4 proof, and it wants you to know it. It's a single barrel from the distillery built to honor Nearest Green, the man who taught Tennessee how to make whiskey in the first place."
+        },
+        {
+          "type": "p",
+          "text": "It opens hot, a proper Tennessee welcome, then settles into caramel and vanilla, warm baking spices, and a backbone of toasted oak. The finish is surprisingly smooth for something this strong. A drop of water opens it right up, and there's no shame in that."
+        }
+      ],
+      "bottlePhoto": "img/bottles/day05-uncle-nearest.jpg",
+      "bottlePhotoAlt": "Bottle of Uncle Nearest",
+      "specs": {
+        "strength": "123.4 proof · 61.7% ABV",
+        "cask": "Single barrel · Barrel No. 2243"
+      },
+      "specsSource": "bottle label",
+      "distilleryNote": "Nearest Green Distillery opened in Shelbyville, Tennessee, in 2019 to honor Nathan “Nearest” Green, the first known African American master distiller. Green is the man who taught a young Jack Daniel how to make whiskey, and Fawn Weaver founded Uncle Nearest to make sure his story gets told.",
+      "image": "img/illustrations/day05-uncle-nearest.jpg",
+      "imageAlt": "A Tennessee distiller on a Shelbyville porch at golden hour with a single barrel and a dram, an empty chair pulled up beside him, a charcoal fire and fireflies behind."
     },
     {
       "day": 6,
       "locked": true,
-      "unlockDate": "2026-12-06"
+      "unlockDate": "2026-12-06",
+      "contributor": "Varun Oswal"
     },
     {
       "day": 7,
