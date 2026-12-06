@@ -1,11 +1,11 @@
 /* The Whisky Advent -- published data. Future doors are sealed stubs; nothing to see here. */
-window.BUILD_MAX_DAY = 5;
+window.BUILD_MAX_DAY = 6;
 window.WHISKY_ADVENT = {
   "year": 2026,
   "timezone": "America/Los_Angeles",
   "startDate": "2026-12-01",
   "title": "The Whisky Advent",
-  "buildMaxDay": 5,
+  "buildMaxDay": 6,
   "bottles": [
     {
       "day": 1,
@@ -211,14 +211,47 @@ window.WHISKY_ADVENT = {
     },
     {
       "day": 6,
-      "locked": true,
-      "unlockDate": "2026-12-06",
-      "contributor": "Varun Oswal"
+      "date": "2026-12-06",
+      "contributor": "Varun Oswal",
+      "bottle": "The Glenlivet Triple Cask Matured",
+      "bottleShort": "Glenlivet Triple Cask",
+      "style": "Speyside Single Malt",
+      "distillery": "The Glenlivet Distillery",
+      "location": "Ballindalloch, Speyside",
+      "region": "Speyside",
+      "country": "Scotland",
+      "lat": 57.3433,
+      "lng": -3.3386,
+      "theme": "speyside",
+      "hasNotes": true,
+      "noteSource": "drafted",
+      "notes": [
+        {
+          "type": "p",
+          "text": "If Speyside had a house blend for \"please, just be delicious,\" this would be on the list. Three casks — traditional oak, American white oak, and a little ex-sherry — shake hands and agree not to start a fight."
+        },
+        {
+          "type": "p",
+          "text": "It's light on its feet: green apple, pear, vanilla, and wildflower honey, with a soft citrus glow and a hint of dried fruit from the sherry wood. Easy, friendly, and very happy in a glass with no homework required."
+        }
+      ],
+      "bottlePhoto": "img/bottles/day06-glenlivet.jpg",
+      "bottlePhotoAlt": "Bottle of The Glenlivet Triple Cask Matured",
+      "specs": {
+        "strength": "80 proof · 40% ABV",
+        "age": "No age statement",
+        "cask": "Traditional oak, American white oak & ex-sherry casks"
+      },
+      "specsSource": "producer",
+      "distilleryNote": "The Glenlivet is in Ballindalloch, Speyside. George Smith founded it in 1824 as the first legal distillery in the Glenlivet parish, and the name was so admired that other distilleries copied it until a court ruled that only Smith’s could be called “The” Glenlivet.",
+      "image": "img/illustrations/day06-glenlivet-triple-cask.jpg",
+      "imageAlt": "Three cheerful casks shaking hands in a Speyside glen, with a Glencairn of golden whisky, a green apple and a pear."
     },
     {
       "day": 7,
       "locked": true,
-      "unlockDate": "2026-12-07"
+      "unlockDate": "2026-12-07",
+      "contributor": "Hannah Hudson"
     },
     {
       "day": 8,
