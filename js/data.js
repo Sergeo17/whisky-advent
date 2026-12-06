@@ -224,15 +224,24 @@ window.WHISKY_ADVENT = {
       "lng": -3.3386,
       "theme": "speyside",
       "hasNotes": true,
-      "noteSource": "drafted",
+      "noteSource": "contributor",
       "notes": [
         {
-          "type": "p",
-          "text": "If Speyside had a house blend for \"please, just be delicious,\" this would be on the list. Three casks — traditional oak, American white oak, and a little ex-sherry — shake hands and agree not to start a fight."
-        },
-        {
-          "type": "p",
-          "text": "It's light on its feet: green apple, pear, vanilla, and wildflower honey, with a soft citrus glow and a hint of dried fruit from the sherry wood. Easy, friendly, and very happy in a glass with no homework required."
+          "type": "tasting",
+          "items": [
+            {
+              "label": "Nose",
+              "text": "Full and bursting with ripe fruity pear and soft fudge. Incredibly sweet and smooth."
+            },
+            {
+              "label": "Palate",
+              "text": "Fruity pear flavours with a spicy orange marmalade tang, slightly dry."
+            },
+            {
+              "label": "Finish",
+              "text": "Marzipan and fresh hazelnuts."
+            }
+          ]
         }
       ],
       "bottlePhoto": "img/bottles/day06-glenlivet.jpg",
