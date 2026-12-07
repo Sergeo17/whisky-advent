@@ -788,6 +788,10 @@ a { color: var(--gold); }
     radial-gradient(at 70% 80%, #6b3a5a, transparent 50%),
     linear-gradient(180deg, #8aa0b8, #3a4a3a);
 }
+.theme-redwood .modal-hero {
+  background-image: linear-gradient(180deg, rgba(20,30,10,0.2), rgba(8,12,6,0.85)),
+    repeating-linear-gradient(90deg, #1a2a14 0 28px, #24361a 28px 36px, #152010 36px 70px);
+}
 
 @media (prefers-reduced-motion: reduce) {
   .flake,
@@ -803,6 +807,7 @@ a { color: var(--gold); }
 .door.theme-sherry-cellar.is-open .door-face { background-image: linear-gradient(180deg, rgba(0,0,0,.05) 20%, rgba(12,6,4,.88) 80%), radial-gradient(circle at 20% 40%, #5a2018, #1a0c0c); }
 .door.theme-tennessee.is-open .door-face { background-image: linear-gradient(180deg, rgba(0,0,0,.05) 20%, rgba(12,6,4,.88) 80%), linear-gradient(180deg, #c4a46a, #3d5a32); }
 .door.theme-speyside.is-open .door-face { background-image: linear-gradient(180deg, rgba(0,0,0,.05) 20%, rgba(12,6,4,.88) 80%), linear-gradient(180deg, #8aa0b8, #3a4a3a); }
+.door.theme-redwood.is-open .door-face { background-image: linear-gradient(180deg, rgba(0,0,0,.05) 20%, rgba(12,6,4,.88) 80%), repeating-linear-gradient(90deg, #1a2a14 0 28px, #24361a 28px 36px, #152010 36px 70px); }
 
 .door .bottle { overflow-wrap: anywhere; }
 

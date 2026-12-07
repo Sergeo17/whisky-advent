@@ -1,11 +1,11 @@
 /* The Whisky Advent -- published data. Future doors are sealed stubs; nothing to see here. */
-window.BUILD_MAX_DAY = 6;
+window.BUILD_MAX_DAY = 7;
 window.WHISKY_ADVENT = {
   "year": 2026,
   "timezone": "America/Los_Angeles",
   "startDate": "2026-12-01",
   "title": "The Whisky Advent",
-  "buildMaxDay": 6,
+  "buildMaxDay": 7,
   "bottles": [
     {
       "day": 1,
@@ -258,14 +258,55 @@ window.WHISKY_ADVENT = {
     },
     {
       "day": 7,
-      "locked": true,
-      "unlockDate": "2026-12-07",
-      "contributor": "Hannah Hudson"
+      "date": "2026-12-07",
+      "contributor": "Hannah Hudson",
+      "bottle": "Redwood Empire Pipe Dream",
+      "bottleShort": "Pipe Dream",
+      "style": "California Bourbon",
+      "distillery": "Redwood Empire Whiskey",
+      "location": "Graton, California",
+      "region": "Sonoma County",
+      "country": "United States",
+      "lat": 38.4365,
+      "lng": -122.8697,
+      "theme": "redwood",
+      "hasNotes": true,
+      "noteSource": "contributor",
+      "notes": [
+        {
+          "type": "flavors",
+          "items": [
+            "Vanilla",
+            "Caramel",
+            "Roasted nuts",
+            "Light spices"
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Pipe Dream opens with soft vanilla and warm caramel, then settles into roasted nuts and a light touch of spice."
+        },
+        {
+          "type": "pullquote",
+          "text": "This was the first whiskey I actually enjoyed when I tried it!",
+          "attribution": "Hannah Hudson"
+        }
+      ],
+      "bottlePhoto": "img/bottles/day07-pipe-dream.jpg",
+      "bottlePhotoAlt": "Bottle of Redwood Empire Pipe Dream",
+      "specs": {
+        "strength": "90 proof · 45% ABV"
+      },
+      "specsSource": "bottle label + retailer",
+      "distilleryNote": "Redwood Empire started distilling in Graton, in Sonoma County’s Russian River Valley, in 2016. Every bottle is named for a protected redwood, and Pipe Dream takes its name from the 14th largest redwood on Earth. It blends bourbon from four states, from four to 14 years old, with the distillery’s own California whiskey.",
+      "image": "img/illustrations/day07-redwood-pipe-dream.jpg",
+      "imageAlt": "A cathedral grove of California coast redwoods, with golden shafts of sunlight cutting through morning fog."
     },
     {
       "day": 8,
       "locked": true,
-      "unlockDate": "2026-12-08"
+      "unlockDate": "2026-12-08",
+      "contributor": "Daniel Tahara"
     },
     {
       "day": 9,
