@@ -254,7 +254,7 @@ window.WHISKY_ADVENT = {
       "specsSource": "producer",
       "distilleryNote": "The Glenlivet is in Ballindalloch, Speyside. George Smith founded it in 1824 as the first legal distillery in the Glenlivet parish, and the name was so admired that other distilleries copied it until a court ruled that only Smith’s could be called “The” Glenlivet.",
       "image": "img/illustrations/day06-glenlivet-triple-cask.jpg",
-      "imageAlt": "Three cheerful casks shaking hands in a Speyside glen, with a Glencairn of golden whisky, a green apple and a pear."
+      "imageAlt": "A Speyside glen at golden hour, with a stone distillery by a river, pine woods, heather, and a broad mountain under a warm sky."
     },
     {
       "day": 7,
