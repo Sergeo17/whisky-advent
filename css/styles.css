@@ -807,18 +807,22 @@ a { color: var(--gold); }
 .door .bottle { overflow-wrap: anywhere; }
 
 /* Joe's bottle photos — doors and tasting-card portraits */
-.door.has-bottle .door-face {
+/* Photo sits in normal flex flow above the title so wrapped names cannot cover the bottle.
+   Theme door-face washes are overridden (equal/later specificity) so the title panel stays dark. */
+.door.has-bottle .door-face,
+.door.has-bottle.is-open .door-face {
   background-image: none;
   background-color: #1a0e0a;
+  background: #1a0e0a;
   padding: 0;
+  justify-content: flex-end;
 }
 .door-bottle-wrap {
-  position: absolute;
-  inset: 0 0 34%;
-  display: grid;
-  place-items: end center;
-  background:
-    linear-gradient(180deg, #f6efe0 0%, #e8dcc4 80%, #d4c4a4 100%);
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  background: #c6c3bd;
   overflow: hidden;
   pointer-events: none;
 }
@@ -826,27 +830,73 @@ a { color: var(--gold); }
   content: "";
   position: absolute;
   inset: auto 0 0;
-  height: 28px;
-  background: linear-gradient(180deg, transparent, rgba(12,6,4,0.55));
+  height: 14px;
+  background: linear-gradient(180deg, transparent, rgba(12,6,4,0.45));
   pointer-events: none;
+  z-index: 1;
 }
 .door-bottle {
-  height: 100%;
-  width: auto;
-  max-width: 86%;
+  position: absolute;
+  top: 0.2rem;
+  left: 0.25rem;
+  width: calc(100% - 0.5rem);
+  height: calc(100% - 0.35rem);
+  max-width: none;
+  max-height: none;
   object-fit: contain;
-  object-position: center bottom;
+  object-position: center center;
   filter: drop-shadow(0 6px 10px rgba(40, 20, 8, 0.28));
 }
 .door.has-bottle .door-face > :not(.door-bottle-wrap):not(.dayno) {
   position: relative;
   z-index: 1;
+  flex: 0 1 auto;
+  min-width: 0;
+  padding-left: 0.65rem;
+  padding-right: 0.65rem;
 }
+.door.has-bottle .bottle {
+  padding-top: 0.45rem;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.door.has-bottle .meta {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.door.has-bottle .badge-row { padding-bottom: 0.55rem; }
 .door.has-bottle .dayno { z-index: 2; }
-.door.has-bottle .door-face {
-  background:
-    linear-gradient(180deg, rgba(0,0,0,0) 48%, rgba(12,6,4,0.94) 78%);
-  background-color: #1a0e0a;
+
+@media (max-width: 640px) {
+  .door-bottle-wrap { min-height: 50%; }
+  .door.has-bottle .bottle { font-size: 0.9rem; padding-top: 0.35rem; }
+  .door.has-bottle .meta { font-size: 0.64rem; }
+  .door.has-bottle .badge-row { margin-top: 0.22rem; padding-bottom: 0.45rem; }
+  .door.has-bottle .chip { font-size: 0.56rem; padding: 0.1rem 0.32rem; }
+}
+@media (max-width: 360px) {
+  .door-bottle-wrap { min-height: 46%; }
+  .door.has-bottle .bottle { font-size: 0.84rem; padding-top: 0.28rem; }
+  .door.has-bottle .meta { font-size: 0.6rem; }
+  .door.has-bottle .badge-row {
+    flex-wrap: nowrap;
+    gap: 0.18rem;
+    margin-top: 0.18rem;
+    padding-bottom: 0.4rem;
+  }
+  .door.has-bottle .chip {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+    flex: 1 1 0;
+    font-size: 0.52rem;
+    padding: 0.08rem 0.28rem;
+  }
 }
 
 .modal-split {
