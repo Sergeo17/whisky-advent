@@ -1,11 +1,11 @@
 /* The Whisky Advent -- published data. Future doors are sealed stubs; nothing to see here. */
-window.BUILD_MAX_DAY = 7;
+window.BUILD_MAX_DAY = 8;
 window.WHISKY_ADVENT = {
   "year": 2026,
   "timezone": "America/Los_Angeles",
   "startDate": "2026-12-01",
   "title": "The Whisky Advent",
-  "buildMaxDay": 7,
+  "buildMaxDay": 8,
   "bottles": [
     {
       "day": 1,
@@ -304,14 +304,48 @@ window.WHISKY_ADVENT = {
     },
     {
       "day": 8,
-      "locked": true,
-      "unlockDate": "2026-12-08",
-      "contributor": "Daniel Tahara"
+      "date": "2026-12-08",
+      "contributor": "Daniel Tahara",
+      "bottle": "Tamdhu Batch Strength Double Sherry Cask",
+      "bottleShort": "Tamdhu Batch Strength",
+      "style": "Speyside Single Malt",
+      "distillery": "Tamdhu Distillery",
+      "location": "Knockando, Speyside",
+      "region": "Speyside",
+      "country": "Scotland",
+      "lat": 57.459423,
+      "lng": -3.353561,
+      "theme": "speyside-sherry",
+      "hasNotes": true,
+      "noteSource": "contributor",
+      "notes": [
+        {
+          "type": "p",
+          "text": "My favorite whiskey I ever had, and I've saved a single pour of it for 10 years, waiting for the perfect day. Since it's single batch, this won't be the exact same thing, but hope you enjoy."
+        },
+        {
+          "type": "p",
+          "text": "From what I remember, there was orange, vanilla, and spices, and generally sweet without being purely sherry-bombed."
+        }
+      ],
+      "sheetName": "Tamdu Batch Strength Single Malt Double Sherry Cask",
+      "bottlePhoto": "img/bottles/day08-tamdhu.jpg",
+      "bottlePhotoAlt": "Bottle of Tamdhu Batch Strength",
+      "specs": {
+        "strength": "115 proof · 57.5% ABV",
+        "age": "No age statement",
+        "cask": "Sherry oak casks · Batch No. 007"
+      },
+      "specsSource": "bottle label",
+      "distilleryNote": "Tamdhu was founded in 1897 beside the River Spey in Knockando, Speyside, and today it is a distillery that matures its whisky in sherry casks. Ian Macleod Distillers bought it from Edrington in 2011 and reopened it in 2012.",
+      "image": "img/illustrations/day08-tamdhu.jpg",
+      "imageAlt": "A sherry cask tapping amber whisky into a glass next to a Christmas fruitcake while a tuxedoed Bond-style figure stirs a dram in a Speyside warehouse."
     },
     {
       "day": 9,
       "locked": true,
-      "unlockDate": "2026-12-09"
+      "unlockDate": "2026-12-09",
+      "contributor": "Chris Heyer"
     },
     {
       "day": 10,
