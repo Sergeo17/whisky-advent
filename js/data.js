@@ -1,11 +1,11 @@
 /* The Whisky Advent -- published data. Future doors are sealed stubs; nothing to see here. */
-window.BUILD_MAX_DAY = 8;
+window.BUILD_MAX_DAY = 9;
 window.WHISKY_ADVENT = {
   "year": 2026,
   "timezone": "America/Los_Angeles",
   "startDate": "2026-12-01",
   "title": "The Whisky Advent",
-  "buildMaxDay": 8,
+  "buildMaxDay": 9,
   "bottles": [
     {
       "day": 1,
@@ -343,14 +343,52 @@ window.WHISKY_ADVENT = {
     },
     {
       "day": 9,
-      "locked": true,
-      "unlockDate": "2026-12-09",
-      "contributor": "Chris Heyer"
+      "date": "2026-12-09",
+      "contributor": "Chris Heyer",
+      "bottle": "Hibiki",
+      "bottleShort": "Hibiki",
+      "style": "Japanese Blended Whisky",
+      "distillery": "Suntory (Yamazaki)",
+      "location": "Yamazaki, Osaka Prefecture",
+      "region": "Japan",
+      "country": "Japan",
+      "lat": 34.8925,
+      "lng": 135.6747,
+      "theme": "hibiki",
+      "image": "img/illustrations/day09-hibiki.jpg",
+      "imageAlt": "A mountain hut table with ramen, whisky, skis and a snowboard, looking out at Mount Fuji at sunset",
+      "badges": [],
+      "hasNotes": true,
+      "noteSource": "contributor",
+      "notes": [
+        {
+          "type": "p",
+          "text": "Hibiki opens with rose, lychee, and honey, with green apple, citrus, vanilla, and sandalwood close behind. The palate brings honey sweetness, candied orange peel, white chocolate, soft oak, and light baking spice, leading into a smooth, gentle, lingering finish with Mizunara oak, citrus zest, and subtle spice."
+        },
+        {
+          "type": "p",
+          "text": "Owned by Suntory, which started Japan's first whisky distillery in 1923 — Chris couldn't track down the oldest bottle in the U.S., so we're rolling with this one."
+        },
+        {
+          "type": "pullquote",
+          "text": "Best enjoyed on the side of the mountain with skis or a snowboard and some ramen.",
+          "attribution": "Chris Heyer"
+        }
+      ],
+      "bottlePhoto": "img/bottles/day09-hibiki.jpg",
+      "bottlePhotoAlt": "Bottle of Hibiki",
+      "specs": {
+        "strength": "86 proof · 43% ABV",
+        "age": "No age statement"
+      },
+      "specsSource": "bottle label",
+      "distilleryNote": "Hibiki is the blended whisky of Suntory, the company that built Japan’s first malt whisky distillery at Yamazaki, outside Osaka, starting in 1923. “Hibiki” means “resonance,” which fits a blend that wants all its malt and grain whiskies singing together."
     },
     {
       "day": 10,
       "locked": true,
-      "unlockDate": "2026-12-10"
+      "unlockDate": "2026-12-10",
+      "contributor": "Andrew Koerner"
     },
     {
       "day": 11,
