@@ -1,11 +1,11 @@
 /* The Whisky Advent -- published data. Future doors are sealed stubs; nothing to see here. */
-window.BUILD_MAX_DAY = 9;
+window.BUILD_MAX_DAY = 10;
 window.WHISKY_ADVENT = {
   "year": 2026,
   "timezone": "America/Los_Angeles",
   "startDate": "2026-12-01",
   "title": "The Whisky Advent",
-  "buildMaxDay": 9,
+  "buildMaxDay": 10,
   "bottles": [
     {
       "day": 1,
@@ -386,14 +386,43 @@ window.WHISKY_ADVENT = {
     },
     {
       "day": 10,
-      "locked": true,
-      "unlockDate": "2026-12-10",
-      "contributor": "Andrew Koerner"
+      "date": "2026-12-10",
+      "contributor": "Andrew Koerner",
+      "bottle": "Kavalan Triple Sherry Cask",
+      "bottleShort": "Kavalan Triple Sherry",
+      "style": "Taiwanese Single Malt",
+      "distillery": "Kavalan Distillery",
+      "location": "Yuanshan, Yilan",
+      "region": "Taiwan",
+      "country": "Taiwan",
+      "lat": 24.77,
+      "lng": 121.7195,
+      "theme": "taiwan",
+      "hasNotes": true,
+      "noteSource": "contributor",
+      "notes": [
+        {
+          "type": "p",
+          "text": "Imagine a warm, damp evening in Yilan, Taiwan. Mist hangs over the green mountains, and the night market is just starting to glow. You pour a dram of this Taiwanese single malt. The nose is all dried fruit. On the palate, tropical fruit, like mango and lychee from a market stall. It's delicate but sherried. (I've never had this before, it's the first Whisky Distillery in Taiwan, founded in 2005)."
+        }
+      ],
+      "bottlePhoto": "img/bottles/day10-kavalan.jpg",
+      "bottlePhotoAlt": "Bottle of Kavalan Triple Sherry Cask",
+      "specs": {
+        "strength": "80 proof · 40% ABV",
+        "age": "No age statement",
+        "cask": "Oloroso, Pedro Ximénez & Moscatel sherry casks"
+      },
+      "specsSource": "bottle label + producer",
+      "distilleryNote": "Kavalan is in Yuanshan, Yilan, in northeastern Taiwan, and is part of the King Car Group. The name comes from the Kavalan people, who lived in the Yilan plain long before. Taiwan’s warm, humid climate speeds up maturation, so Kavalan whisky matures much faster than it would in Scotland.",
+      "image": "img/illustrations/day10-kavalan.jpg",
+      "imageAlt": "Misty subtropical Yilan coast with a sherry cask warehouse and a Glencairn on a banana leaf beside figs, candied orange, raisins and pineapple."
     },
     {
       "day": 11,
       "locked": true,
-      "unlockDate": "2026-12-11"
+      "unlockDate": "2026-12-11",
+      "contributor": "Joe Norat"
     },
     {
       "day": 12,
