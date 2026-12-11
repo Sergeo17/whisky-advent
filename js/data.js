@@ -1,11 +1,11 @@
 /* The Whisky Advent -- published data. Future doors are sealed stubs; nothing to see here. */
-window.BUILD_MAX_DAY = 10;
+window.BUILD_MAX_DAY = 11;
 window.WHISKY_ADVENT = {
   "year": 2026,
   "timezone": "America/Los_Angeles",
   "startDate": "2026-12-01",
   "title": "The Whisky Advent",
-  "buildMaxDay": 10,
+  "buildMaxDay": 11,
   "bottles": [
     {
       "day": 1,
@@ -420,14 +420,47 @@ window.WHISKY_ADVENT = {
     },
     {
       "day": 11,
-      "locked": true,
-      "unlockDate": "2026-12-11",
-      "contributor": "Joe Norat"
+      "date": "2026-12-11",
+      "contributor": "Joe Norat",
+      "bottle": "Macleod's Single Malt PX Sherry Cask Finish",
+      "bottleShort": "Macleod's PX Sherry",
+      "style": "Highland Single Malt",
+      "distillery": "Ian Macleod Distillers",
+      "location": "Broxburn, Scotland",
+      "region": "Highland",
+      "country": "Scotland",
+      "lat": 55.9342,
+      "lng": -3.4714,
+      "theme": "auntie",
+      "image": "img/illustrations/day11-auntie.jpg",
+      "imageAlt": "Auntie Margaret joyfully pouring sherry over Christmas carrots, pudding, and gravy",
+      "hasNotes": true,
+      "noteSource": "contributor",
+      "notes": [
+        {
+          "type": "p",
+          "text": "Your auntie margaret's favorite cooking wine but casked. She puts sherry on the gravy, into the christmas pudding, and now it's in the carrots."
+        },
+        {
+          "type": "p",
+          "text": "There are notes of dried fruits, treacle, carmel. Everything's sweet but auntie smells of whisky and regret."
+        }
+      ],
+      "bottlePhoto": "img/bottles/day11-macleods.jpg",
+      "bottlePhotoAlt": "Bottle of Macleod's Single Malt PX Sherry Cask Finish",
+      "specs": {
+        "strength": "80 proof · 40% ABV",
+        "age": "No age statement",
+        "cask": "Finished in Pedro Ximénez sherry casks from Jerez"
+      },
+      "specsSource": "bottle label + retailer",
+      "distilleryNote": "Macleod’s is the single malt label of Ian Macleod Distillers, an independent, family-owned company based in Broxburn, west of Edinburgh. The company owns Glengoyne and Tamdhu, and also brought back Rosebank in the Lowlands."
     },
     {
       "day": 12,
       "locked": true,
-      "unlockDate": "2026-12-12"
+      "unlockDate": "2026-12-12",
+      "contributor": "Yuval Joseph"
     },
     {
       "day": 13,

@@ -798,6 +798,7 @@ a { color: var(--gold); }
   background-image: linear-gradient(180deg, rgba(10,20,30,0.15), rgba(8,8,14,0.85)),
     linear-gradient(180deg, #6ec1d1, #2a5a6a 40%, #1a3040);
 }
+.theme-auntie .modal-hero { background-color: #3a2010; }
 
 @media (prefers-reduced-motion: reduce) {
   .flake,
