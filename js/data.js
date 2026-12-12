@@ -1,11 +1,11 @@
 /* The Whisky Advent -- published data. Future doors are sealed stubs; nothing to see here. */
-window.BUILD_MAX_DAY = 11;
+window.BUILD_MAX_DAY = 12;
 window.WHISKY_ADVENT = {
   "year": 2026,
   "timezone": "America/Los_Angeles",
   "startDate": "2026-12-01",
   "title": "The Whisky Advent",
-  "buildMaxDay": 11,
+  "buildMaxDay": 12,
   "bottles": [
     {
       "day": 1,
@@ -458,14 +458,46 @@ window.WHISKY_ADVENT = {
     },
     {
       "day": 12,
-      "locked": true,
-      "unlockDate": "2026-12-12",
-      "contributor": "Yuval Joseph"
+      "date": "2026-12-12",
+      "contributor": "Yuval Joseph",
+      "bottle": "Milk & Honey",
+      "bottleShort": "Milk & Honey",
+      "style": "Israeli Single Malt",
+      "distillery": "The Milk & Honey Distillery",
+      "location": "Tel Aviv, Israel",
+      "region": "Israel",
+      "country": "Israel",
+      "lat": 32.050014,
+      "lng": 34.763275,
+      "theme": "telaviv",
+      "hasNotes": true,
+      "noteSource": "drafted",
+      "notes": [
+        {
+          "type": "p",
+          "text": "From a distillery in Tel Aviv that really is called Milk & Honey, which is either a promise or a dare. The Classic spends time in ex-bourbon barrels and STR red wine casks — shaved, toasted, and re-charred, because the Mediterranean sun was not going to do all the work itself."
+        },
+        {
+          "type": "p",
+          "text": "Citrus and orange blossom up front, then honey, vanilla, and a handful of red berries from those wine casks, with white pepper and a faintly herbal, sea-breezy finish. Bright, modern, and moreish — whisky born where the warehouses stay warm and the sea is close."
+        }
+      ],
+      "bottlePhoto": "img/bottles/day12-milk-and-honey.jpg",
+      "bottlePhotoAlt": "Bottle of Milk & Honey",
+      "specs": {
+        "strength": "92 proof · 46% ABV",
+        "cask": "Ex-bourbon barrels & STR red wine casks"
+      },
+      "specsSource": "bottle label + producer",
+      "distilleryNote": "Milk & Honey is Israel’s first whisky distillery, founded in Tel Aviv in 2013 and distilling at its current site since 2015. The name comes from the Bible’s “land of milk and honey,” and the late Dr. Jim Swan, a legendary whisky consultant, helped design the stills and choose the first casks.",
+      "image": "img/illustrations/day12-milk-and-honey.jpg",
+      "imageAlt": "A Tel Aviv sunset over white Bauhaus buildings and the sea, with a barrel topped by a jug of milk, a honey dipper, pomegranates, figs and a glass."
     },
     {
       "day": 13,
       "locked": true,
-      "unlockDate": "2026-12-13"
+      "unlockDate": "2026-12-13",
+      "contributor": "Andrew Koerner"
     },
     {
       "day": 14,
