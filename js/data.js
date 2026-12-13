@@ -1,11 +1,11 @@
 /* The Whisky Advent -- published data. Future doors are sealed stubs; nothing to see here. */
-window.BUILD_MAX_DAY = 12;
+window.BUILD_MAX_DAY = 13;
 window.WHISKY_ADVENT = {
   "year": 2026,
   "timezone": "America/Los_Angeles",
   "startDate": "2026-12-01",
   "title": "The Whisky Advent",
-  "buildMaxDay": 12,
+  "buildMaxDay": 13,
   "bottles": [
     {
       "day": 1,
@@ -495,14 +495,44 @@ window.WHISKY_ADVENT = {
     },
     {
       "day": 13,
-      "locked": true,
-      "unlockDate": "2026-12-13",
-      "contributor": "Andrew Koerner"
+      "date": "2026-12-13",
+      "contributor": "Andrew Koerner",
+      "bottle": "Old Ezra 7",
+      "bottleShort": "Old Ezra 7",
+      "style": "Kentucky Straight Bourbon",
+      "distillery": "Lux Row Distillers",
+      "location": "Bardstown, Kentucky",
+      "region": "Kentucky",
+      "country": "United States",
+      "lat": 37.809642,
+      "lng": -85.417996,
+      "theme": "kentucky",
+      "hasNotes": true,
+      "noteSource": "contributor",
+      "notes": [
+        {
+          "type": "p",
+          "text": "Imagine the storm has finally passed over Tahoe. Your boots are soaked, your cheeks are numb, and the snow is piled past the windowsills. You stamp off the powder, drop in front of the fire and pour a glass of this. At 117 proof, it warms you from the inside before it even hits your stomach. Seven years in the barrel bring out deep oak and caramel, then cinnamon and black pepper. The finish is long and warm, and you'll feel your fingers again before the glass is empty. (It's true I first had this during a blizzard in Tahoe)."
+        }
+      ],
+      "aside": "Andrew also brought an extra Taiwanese bottle — that's the Kavalan on Day 10.",
+      "bottlePhoto": "img/bottles/day13-old-ezra.jpg",
+      "bottlePhotoAlt": "Bottle of Old Ezra 7",
+      "specs": {
+        "strength": "117 proof · 58.5% ABV",
+        "age": "7 years",
+        "cask": "Barrel strength"
+      },
+      "specsSource": "bottle label",
+      "distilleryNote": "Old Ezra is made at Lux Row Distillers in Bardstown, Kentucky, which opened in 2018. It’s part of the Ezra Brooks family, a brand that dates back to 1957, and Old Ezra is its seven-year-old, barrel-strength bottling. Bardstown proudly calls itself the Bourbon Capital of the World.",
+      "image": "img/illustrations/day13-old-ezra.jpg",
+      "imageAlt": "A Bardstown autumn sunset where a bakery meets a lumberyard: bourbon on stacked planks, fresh bread, a brick oven and an empty couch."
     },
     {
       "day": 14,
       "locked": true,
-      "unlockDate": "2026-12-14"
+      "unlockDate": "2026-12-14",
+      "contributor": "Paul Loftness"
     },
     {
       "day": 15,
