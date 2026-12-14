@@ -1,11 +1,11 @@
 /* The Whisky Advent -- published data. Future doors are sealed stubs; nothing to see here. */
-window.BUILD_MAX_DAY = 13;
+window.BUILD_MAX_DAY = 14;
 window.WHISKY_ADVENT = {
   "year": 2026,
   "timezone": "America/Los_Angeles",
   "startDate": "2026-12-01",
   "title": "The Whisky Advent",
-  "buildMaxDay": 13,
+  "buildMaxDay": 14,
   "bottles": [
     {
       "day": 1,
@@ -530,14 +530,43 @@ window.WHISKY_ADVENT = {
     },
     {
       "day": 14,
-      "locked": true,
-      "unlockDate": "2026-12-14",
-      "contributor": "Paul Loftness"
+      "date": "2026-12-14",
+      "contributor": "Paul Loftness",
+      "bottle": "Colonel E.H. Taylor, Jr. Small Batch",
+      "bottleShort": "E.H. Taylor Small Batch",
+      "style": "Kentucky Straight Bourbon",
+      "distillery": "Buffalo Trace Distillery",
+      "location": "Frankfort, Kentucky",
+      "region": "Kentucky",
+      "country": "United States",
+      "lat": 38.2168,
+      "lng": -84.8696,
+      "theme": "bourbon-lounge",
+      "hasNotes": true,
+      "noteSource": "contributor",
+      "notes": [
+        {
+          "type": "p",
+          "text": "This whiskey is light amber in color, with a silky texture. The nose offers a hint of green apple and orange zest. On the palate it tastes of butterscotch and cherry syrup, finishing warmly with a hint of oak and black tea."
+        }
+      ],
+      "bottlePhoto": "img/bottles/day14-eh-taylor.jpg",
+      "bottlePhotoAlt": "Bottle of Colonel E.H. Taylor Jr. Small Batch",
+      "specs": {
+        "strength": "100 proof · 50% ABV",
+        "age": "Bottled in Bond (4+ years)",
+        "cask": "Small batch"
+      },
+      "specsSource": "bottle label",
+      "distilleryNote": "Buffalo Trace Distillery sits on the Kentucky River in Frankfort, Kentucky, and is one of America’s oldest continuously operating distilleries. Colonel Edmund Haynes Taylor Jr. bought the distillery in 1870 and modernized it, and he later championed the Bottled-in-Bond Act of 1897, the standard this bottle is made to.",
+      "image": "img/illustrations/day14-eh-taylor.jpg",
+      "imageAlt": "A mustachioed colonel in a white suit raising a glass of light amber bourbon, with a turreted brick distillery by the river, green apple, orange peel, cherry syrup and black tea."
     },
     {
       "day": 15,
       "locked": true,
-      "unlockDate": "2026-12-15"
+      "unlockDate": "2026-12-15",
+      "contributor": "Borislav Milkov"
     },
     {
       "day": 16,
