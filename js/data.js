@@ -1,11 +1,11 @@
 /* The Whisky Advent -- published data. Future doors are sealed stubs; nothing to see here. */
-window.BUILD_MAX_DAY = 14;
+window.BUILD_MAX_DAY = 15;
 window.WHISKY_ADVENT = {
   "year": 2026,
   "timezone": "America/Los_Angeles",
   "startDate": "2026-12-01",
   "title": "The Whisky Advent",
-  "buildMaxDay": 14,
+  "buildMaxDay": 15,
   "bottles": [
     {
       "day": 1,
@@ -564,14 +564,50 @@ window.WHISKY_ADVENT = {
     },
     {
       "day": 15,
-      "locked": true,
-      "unlockDate": "2026-12-15",
-      "contributor": "Borislav Milkov"
+      "date": "2026-12-15",
+      "contributor": "Borislav Milkov",
+      "bottle": "Lagavulin 16",
+      "bottleShort": "Lagavulin 16",
+      "style": "Islay Single Malt",
+      "distillery": "Lagavulin Distillery",
+      "location": "Lagavulin, Islay",
+      "region": "Islay",
+      "country": "Scotland",
+      "lat": 55.6353,
+      "lng": -6.1261,
+      "theme": "islay",
+      "hasNotes": true,
+      "noteSource": "contributor",
+      "notes": [
+        {
+          "type": "p",
+          "text": "Islay peat smoke, sea salt, rounded out by dried fruit and toffee. It's rich and balanced, with a long finish like a dying campfire. It's a famous benchmark for smoky Scotch."
+        },
+        {
+          "type": "p",
+          "text": "Controversial, but IMO the smoke is the least interesting part of this scotch. What makes it great is the dark-fruit and toffee sweetness under the smoke."
+        },
+        {
+          "type": "p",
+          "text": "For Parks & Rec fans this is Ron Swanson's whisky. Ron (Nick Offerman) worships Lagavulin 16 and they later had Offerman do a 45-minute video in which he silently sips it beside a crackling fire. Best to drink it neat with no small talk."
+        }
+      ],
+      "bottlePhoto": "img/bottles/day15-lagavulin.jpg",
+      "bottlePhotoAlt": "Bottle of Lagavulin 16",
+      "specs": {
+        "strength": "86 proof · 43% ABV",
+        "age": "16 years"
+      },
+      "specsSource": "bottle label + retailer",
+      "distilleryNote": "Lagavulin was founded in 1816 on Islay’s south coast, a short walk from its neighbor Laphroaig. The name comes from the Gaelic for “hollow of the mill,” and its 16-year-old is one of the best-known smoky Scotch whiskies in the world.",
+      "image": "img/illustrations/day15-lagavulin.jpg",
+      "imageAlt": "A whitewashed Islay distillery on a stormy shore beside a cozy interior with campfire smoke, oilskin coat, pipe, tie and a Glencairn of amber whisky."
     },
     {
       "day": 16,
       "locked": true,
-      "unlockDate": "2026-12-16"
+      "unlockDate": "2026-12-16",
+      "contributor": "Nolan Grace"
     },
     {
       "day": 17,
