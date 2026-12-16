@@ -1,11 +1,11 @@
 /* The Whisky Advent -- published data. Future doors are sealed stubs; nothing to see here. */
-window.BUILD_MAX_DAY = 15;
+window.BUILD_MAX_DAY = 16;
 window.WHISKY_ADVENT = {
   "year": 2026,
   "timezone": "America/Los_Angeles",
   "startDate": "2026-12-01",
   "title": "The Whisky Advent",
-  "buildMaxDay": 15,
+  "buildMaxDay": 16,
   "bottles": [
     {
       "day": 1,
@@ -605,14 +605,55 @@ window.WHISKY_ADVENT = {
     },
     {
       "day": 16,
-      "locked": true,
-      "unlockDate": "2026-12-16",
-      "contributor": "Nolan Grace"
+      "date": "2026-12-16",
+      "contributor": "Nolan Grace",
+      "bottle": "Oban 14",
+      "bottleShort": "Oban 14",
+      "style": "Highland Single Malt",
+      "distillery": "Oban Distillery",
+      "location": "Oban, Argyll",
+      "region": "Highland",
+      "country": "Scotland",
+      "lat": 56.4147,
+      "lng": -5.473,
+      "theme": "oban",
+      "hasNotes": true,
+      "noteSource": "contributor",
+      "notes": [
+        {
+          "type": "p",
+          "text": "Deep gold in the glass. The nose opens with orange peel and honey, then pear, a little sea salt and just a hint of smoke."
+        },
+        {
+          "type": "p",
+          "text": "Smooth and fairly rich on the palate: honey, dried fig, some baking spice, and a light smokiness that builds as it goes."
+        },
+        {
+          "type": "p",
+          "text": "The finish is long and warm, with sweet oak, a touch of salt and the smoke slowly fading out."
+        },
+        {
+          "type": "compare",
+          "title": "Compared to Islay",
+          "text": "Islay scotch is all about heavy peat: big smoke, iodine and medicinal, campfire notes that tend to take over. Oban keeps the smoke in the background, just a light wisp. Its focus is on fruit and sweetness instead, with orange, pear, honey and fig. It shares some of Islay's salty, coastal character, but it's softer and more rounded. Easy to drink, with enough going on to keep it interesting. A great go-to bottle."
+        }
+      ],
+      "bottlePhoto": "img/bottles/day16-oban.jpg",
+      "bottlePhotoAlt": "Bottle of Oban 14",
+      "specs": {
+        "strength": "86 proof · 43% ABV",
+        "age": "14 years"
+      },
+      "specsSource": "bottle label + retailer",
+      "distilleryNote": "Oban is one of Scotland’s smallest distilleries, tucked into the harbor town of Oban on the west coast and founded in 1794. Its two small stills make a whisky that sits between the Highlands and the islands, with a little coastal salt and just a wisp of smoke.",
+      "image": "img/illustrations/day16-oban.jpg",
+      "imageAlt": "Oban harbour at golden dusk with fishing boats, a ferry, the hilltop tower and a glass of gold whisky with orange, honey, pear, fig and sea salt."
     },
     {
       "day": 17,
       "locked": true,
-      "unlockDate": "2026-12-17"
+      "unlockDate": "2026-12-17",
+      "contributor": "Hector Viega Ortiz"
     },
     {
       "day": 18,
