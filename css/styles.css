@@ -816,6 +816,11 @@ a { color: var(--gold); }
   background-image: linear-gradient(180deg, rgba(15,20,30,0.15), rgba(8,10,14,0.85)),
     linear-gradient(180deg, #9bb0c4, #3a4a58 55%, #1a2830);
 }
+.theme-kaiyo .modal-hero {
+  background-image: linear-gradient(180deg, rgba(8,12,24,0.2), rgba(6,8,16,0.85)),
+    repeating-linear-gradient(180deg, transparent 0 10px, rgba(80,140,180,0.12) 10px 12px),
+    linear-gradient(180deg, #1a3048, #0c1420);
+}
 
 @media (prefers-reduced-motion: reduce) {
   .flake,
@@ -838,6 +843,7 @@ a { color: var(--gold); }
 .door.theme-bourbon-lounge.is-open .door-face { background-image: linear-gradient(180deg, rgba(0,0,0,.05) 20%, rgba(12,6,4,.88) 80%), radial-gradient(circle at 50% 0%, #c47a2c, #2a1810); }
 .door.theme-islay.is-open .door-face { background-image: linear-gradient(180deg, rgba(0,0,0,.05) 20%, rgba(12,6,4,.88) 80%), linear-gradient(180deg, #4a5560, #0e1418); }
 .door.theme-oban.is-open .door-face { background-image: linear-gradient(180deg, rgba(0,0,0,.05) 20%, rgba(12,6,4,.88) 80%), linear-gradient(180deg, #9bb0c4, #1a2830); }
+.door.theme-kaiyo.is-open .door-face { background-image: linear-gradient(180deg, rgba(0,0,0,.05) 20%, rgba(12,6,4,.88) 80%), linear-gradient(180deg, #1a3048, #0c1420); }
 
 .door .bottle { overflow-wrap: anywhere; }
 

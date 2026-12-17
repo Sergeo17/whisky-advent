@@ -1,11 +1,11 @@
 /* The Whisky Advent -- published data. Future doors are sealed stubs; nothing to see here. */
-window.BUILD_MAX_DAY = 16;
+window.BUILD_MAX_DAY = 17;
 window.WHISKY_ADVENT = {
   "year": 2026,
   "timezone": "America/Los_Angeles",
   "startDate": "2026-12-01",
   "title": "The Whisky Advent",
-  "buildMaxDay": 16,
+  "buildMaxDay": 17,
   "bottles": [
     {
       "day": 1,
@@ -651,14 +651,43 @@ window.WHISKY_ADVENT = {
     },
     {
       "day": 17,
-      "locked": true,
-      "unlockDate": "2026-12-17",
-      "contributor": "Hector Viega Ortiz"
+      "date": "2026-12-17",
+      "contributor": "Hector Viega Ortiz",
+      "bottle": "Kaiyo Five Wood",
+      "bottleShort": "Kaiyo Five Wood",
+      "style": "Japanese Malt, Mizunara & sea-aged",
+      "distillery": "Kaiyō (Port of Osaka)",
+      "location": "Osaka, Japan",
+      "region": "Japan",
+      "country": "Japan",
+      "lat": 34.65,
+      "lng": 135.43,
+      "theme": "kaiyo",
+      "hasNotes": true,
+      "noteSource": "contributor",
+      "notes": [
+        {
+          "type": "p",
+          "text": "Although I haven’t tasted it yet, this one feels like the perfect intersection of my two current passions—Japan and Jerez. Aged across five distinct casks (Pedro Ximénez sherry, Oloroso sherry, ex-bourbon, French oak, and rare Japanese Mizunara oak), it finishes with a three-month ocean voyage at sea. Bright notes of citrus, pear, and honeyed vanilla meet warm oak spice and a hint of sandalwood. Best sipped neat or with a single drop of water to open up the fruit and spice. カンパイ!"
+        }
+      ],
+      "bottlePhoto": "img/bottles/day17-kaiyo.jpg",
+      "bottlePhotoAlt": "Bottle of Kaiyo Five Wood",
+      "specs": {
+        "strength": "88 proof · 44% ABV",
+        "age": "No age statement",
+        "cask": "Mizunara, French oak, ex-bourbon, Pedro Ximénez & Oloroso sherry"
+      },
+      "specsSource": "bottle label",
+      "distilleryNote": "Kaiyō isn’t a distillery. It’s a Japanese blending house that selects whisky, matures it in bespoke Mizunara oak casks from the Ariake cooperage, and then ships the casks from Osaka on a sea voyage of up to three months. “Kaiyō” means “ocean.”",
+      "image": "img/illustrations/day17-kaiyo.jpg",
+      "imageAlt": "A wooden cargo ship loaded with whisky casks sailing from Osaka at sunset, with Mount Fuji, a torii gate and a fan of five woods beside a glass."
     },
     {
       "day": 18,
       "locked": true,
-      "unlockDate": "2026-12-18"
+      "unlockDate": "2026-12-18",
+      "contributor": "Joe Norat"
     },
     {
       "day": 19,
