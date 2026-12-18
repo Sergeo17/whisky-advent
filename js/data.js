@@ -652,7 +652,7 @@ window.WHISKY_ADVENT = {
     {
       "day": 17,
       "date": "2026-12-17",
-      "contributor": "Hector Veiga Ortiz",
+      "contributor": "Héctor Veiga Ortiz",
       "bottle": "Kaiyo Five Wood",
       "bottleShort": "Kaiyo Five Wood",
       "style": "Japanese Malt, Mizunara & sea-aged",
