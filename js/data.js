@@ -1,11 +1,11 @@
 /* The Whisky Advent -- published data. Future doors are sealed stubs; nothing to see here. */
-window.BUILD_MAX_DAY = 17;
+window.BUILD_MAX_DAY = 18;
 window.WHISKY_ADVENT = {
   "year": 2026,
   "timezone": "America/Los_Angeles",
   "startDate": "2026-12-01",
   "title": "The Whisky Advent",
-  "buildMaxDay": 17,
+  "buildMaxDay": 18,
   "bottles": [
     {
       "day": 1,
@@ -685,14 +685,46 @@ window.WHISKY_ADVENT = {
     },
     {
       "day": 18,
-      "locked": true,
-      "unlockDate": "2026-12-18",
-      "contributor": "Joe Norat"
+      "date": "2026-12-18",
+      "contributor": "Joe Norat",
+      "bottle": "Kilkerran Heavily Peated",
+      "bottleShort": "Kilkerran Heavily Peated",
+      "style": "Campbeltown Single Malt",
+      "distillery": "Glengyle Distillery",
+      "location": "Campbeltown, Scotland",
+      "region": "Campbeltown",
+      "country": "Scotland",
+      "lat": 55.4256,
+      "lng": -5.6086,
+      "theme": "kilkerran",
+      "image": "img/illustrations/day18-kilkerran.jpg",
+      "imageAlt": "A Campbeltown fisherman outside a glowing sweet shop on a smoky harbor at dusk",
+      "hasNotes": true,
+      "noteSource": "contributor",
+      "notes": [
+        {
+          "type": "p",
+          "text": "A Cambeltown fisherman smoked out the whole neighborhood then caught his apron on fire. His fishing license was revoked so he started a sweet shop in town."
+        },
+        {
+          "type": "p",
+          "text": "You might find lemon, honeycomb and buttered biscuits if you stop huffing the smokestack."
+        }
+      ],
+      "bottlePhoto": "img/bottles/day18-kilkerran.jpg",
+      "bottlePhotoAlt": "Bottle of Kilkerran Heavily Peated",
+      "specs": {
+        "strength": "115.8 proof · 57.9% ABV",
+        "cask": "Small batch · Heavily peated"
+      },
+      "specsSource": "bottle label",
+      "distilleryNote": "Kilkerran is made at Glengyle Distillery in Campbeltown, which J&A Mitchell, the family behind Springbank, bought in 2000 and reopened in 2004. It carries the name Kilkerran because the Glengyle trademark was already taken."
     },
     {
       "day": 19,
       "locked": true,
-      "unlockDate": "2026-12-19"
+      "unlockDate": "2026-12-19",
+      "contributor": "Leo Robinovitch"
     },
     {
       "day": 20,
