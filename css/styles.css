@@ -822,6 +822,7 @@ a { color: var(--gold); }
     linear-gradient(180deg, #1a3048, #0c1420);
 }
 .theme-kilkerran .modal-hero { background-color: #1a1410; }
+.theme-fireball .modal-hero { background-color: #3a1010; }
 
 @media (prefers-reduced-motion: reduce) {
   .flake,

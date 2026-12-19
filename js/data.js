@@ -1,11 +1,11 @@
 /* The Whisky Advent -- published data. Future doors are sealed stubs; nothing to see here. */
-window.BUILD_MAX_DAY = 18;
+window.BUILD_MAX_DAY = 19;
 window.WHISKY_ADVENT = {
   "year": 2026,
   "timezone": "America/Los_Angeles",
   "startDate": "2026-12-01",
   "title": "The Whisky Advent",
-  "buildMaxDay": 18,
+  "buildMaxDay": 19,
   "bottles": [
     {
       "day": 1,
@@ -722,14 +722,52 @@ window.WHISKY_ADVENT = {
     },
     {
       "day": 19,
-      "locked": true,
-      "unlockDate": "2026-12-19",
-      "contributor": "Leo Robinovitch"
+      "date": "2026-12-19",
+      "contributor": "Leo Robinovitch",
+      "bottle": "Fireball",
+      "bottleShort": "Fireball",
+      "style": "Cinnamon Whisky",
+      "distillery": "Hiram Walker / Sazerac",
+      "location": "Windsor, Ontario",
+      "region": "Ontario",
+      "country": "Canada",
+      "lat": 42.314,
+      "lng": -83.0375,
+      "theme": "fireball",
+      "image": "img/illustrations/day19-fireball.jpg",
+      "imageAlt": "A warm graduation-party karaoke night with cinnamon whisky, polaroids, and cinnamon-heart candies",
+      "badges": [
+        "These Eyes, a room full of strangers"
+      ],
+      "hasNotes": true,
+      "noteSource": "contributor",
+      "notes": [
+        {
+          "type": "p",
+          "text": "Ah, Fireball...you really take me back. I remember being a college senior, still living in dorms with my buddy Evan. I had this crush on Jules, a cute girl in our program, and she loved Fireball. We were going to this graduation party and I thought it'd be cool if Evan and I picked up some Fireball to bring for her."
+        },
+        {
+          "type": "p",
+          "text": "In a series of comedic shenanigans, we hitched a ride with a couple irresponsible cops, crashed a yuppie party, and sang These Eyes to a room full of strangers."
+        },
+        {
+          "type": "p",
+          "text": "We finally made it to the party with Jules and Evan's crush, Becca, and all enjoyed a responsible amount of the sweet, sweet taste of liquified cinnamon hearts that only Fireball can provide."
+        }
+      ],
+      "bottlePhoto": "img/bottles/day19-fireball.jpg",
+      "bottlePhotoAlt": "Bottle of Fireball",
+      "specs": {
+        "strength": "66 proof · 33% ABV"
+      },
+      "specsSource": "producer",
+      "distilleryNote": "Fireball began in the mid-1980s as Dr. McGillicuddy’s, a cinnamon whisky from Seagram’s. Sazerac acquired the brand in 1989 and rebranded it as Fireball in 2007. It is a cinnamon whisky made in Canada, and it is far more famous as a shot than a sipper."
     },
     {
       "day": 20,
       "locked": true,
-      "unlockDate": "2026-12-20"
+      "unlockDate": "2026-12-20",
+      "contributor": "Colin Breck"
     },
     {
       "day": 21,
