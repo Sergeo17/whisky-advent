@@ -1,11 +1,11 @@
 /* The Whisky Advent -- published data. Future doors are sealed stubs; nothing to see here. */
-window.BUILD_MAX_DAY = 19;
+window.BUILD_MAX_DAY = 20;
 window.WHISKY_ADVENT = {
   "year": 2026,
   "timezone": "America/Los_Angeles",
   "startDate": "2026-12-01",
   "title": "The Whisky Advent",
-  "buildMaxDay": 19,
+  "buildMaxDay": 20,
   "bottles": [
     {
       "day": 1,
@@ -765,14 +765,43 @@ window.WHISKY_ADVENT = {
     },
     {
       "day": 20,
-      "locked": true,
-      "unlockDate": "2026-12-20",
-      "contributor": "Colin Breck"
+      "date": "2026-12-20",
+      "contributor": "Colin Breck",
+      "bottle": "Signatory Benrinnes 2011 Barrel Select",
+      "bottleShort": "Signatory Benrinnes 2011",
+      "style": "Speyside Single Malt (independent bottling)",
+      "distillery": "Benrinnes Distillery",
+      "location": "Aberlour, Speyside",
+      "region": "Speyside",
+      "country": "Scotland",
+      "lat": 57.4458,
+      "lng": -3.2364,
+      "theme": "speyside",
+      "hasNotes": true,
+      "noteSource": "contributor",
+      "notes": [
+        {
+          "type": "p",
+          "text": "Pat Helland, a king in distributed databases has the following notes on Benrinnes Signatory Vintage Barrel Select: A fuller Speyside profile. Dried figs and dates, roasted nuts and warming spice. Rich fruitcake, orange peel and dark chocolate suggest a substantial palate with pepper and ginger on the finish."
+        }
+      ],
+      "bottlePhoto": "img/bottles/day20-benrinnes.jpg",
+      "bottlePhotoAlt": "Bottle of Signatory Benrinnes 2011 Barrel Select",
+      "specs": {
+        "strength": "115 proof · 57.5% ABV",
+        "age": "11 years (distilled 2011, bottled 2022)",
+        "cask": "Finished in a 1st-fill sherry butt · Cask strength"
+      },
+      "specsSource": "bottle label",
+      "distilleryNote": "Signatory Vintage is an independent bottler that picks casks from distilleries across Scotland, and it also owns Edradour. This one comes from Benrinnes, on the slopes of Ben Rinnes near Aberlour, a distillery known for its robust style and for using partial triple distillation.",
+      "image": "img/illustrations/day20-benrinnes.jpg",
+      "imageAlt": "A looming Benrinnes mountain at dusk over a Speyside distillery, with a sherry butt, a cask-strength dram, fruitcake and heather."
     },
     {
       "day": 21,
       "locked": true,
-      "unlockDate": "2026-12-21"
+      "unlockDate": "2026-12-21",
+      "contributor": "Joe Norat"
     },
     {
       "day": 22,
