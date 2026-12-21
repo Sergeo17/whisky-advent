@@ -1,11 +1,11 @@
 /* The Whisky Advent -- published data. Future doors are sealed stubs; nothing to see here. */
-window.BUILD_MAX_DAY = 20;
+window.BUILD_MAX_DAY = 21;
 window.WHISKY_ADVENT = {
   "year": 2026,
   "timezone": "America/Los_Angeles",
   "startDate": "2026-12-01",
   "title": "The Whisky Advent",
-  "buildMaxDay": 20,
+  "buildMaxDay": 21,
   "bottles": [
     {
       "day": 1,
@@ -799,14 +799,42 @@ window.WHISKY_ADVENT = {
     },
     {
       "day": 21,
-      "locked": true,
-      "unlockDate": "2026-12-21",
-      "contributor": "Joe Norat"
+      "date": "2026-12-21",
+      "contributor": "Joe Norat",
+      "bottle": "Glenmorangie 12",
+      "bottleShort": "Glenmorangie 12",
+      "style": "Highland Single Malt",
+      "distillery": "Glenmorangie Distillery",
+      "location": "Tain, Ross-shire",
+      "region": "Highland",
+      "country": "Scotland",
+      "lat": 57.82672,
+      "lng": -4.07725,
+      "theme": "glenmorangie",
+      "image": "img/illustrations/day21-glenmorangie.jpg",
+      "imageAlt": "A fruit tart in a tailored tweed jacket strolling the misty Highlands",
+      "hasNotes": true,
+      "noteSource": "contributor",
+      "notes": [
+        {
+          "type": "p",
+          "text": "Glenmorangie 12 is a fruit tart wearing a tweed jacket. It's light and accessible, and has thin legs."
+        }
+      ],
+      "bottlePhoto": "img/bottles/day21-glenmorangie.jpg",
+      "bottlePhotoAlt": "Bottle of Glenmorangie 12",
+      "specs": {
+        "age": "12 years",
+        "cask": "Ex-bourbon casks"
+      },
+      "specsSource": "bottle label",
+      "distilleryNote": "Glenmorangie is in Tain, in Ross-shire in the Scottish Highlands, and was founded in 1843. It has the tallest stills in Scotland, as tall as a giraffe, and tall stills tend to make a lighter, more delicate spirit, which fits the style that Joe describes."
     },
     {
       "day": 22,
       "locked": true,
-      "unlockDate": "2026-12-22"
+      "unlockDate": "2026-12-22",
+      "contributor": "Nathan Tidball"
     },
     {
       "day": 23,

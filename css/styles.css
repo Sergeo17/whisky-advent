@@ -823,6 +823,7 @@ a { color: var(--gold); }
 }
 .theme-kilkerran .modal-hero { background-color: #1a1410; }
 .theme-fireball .modal-hero { background-color: #3a1010; }
+.theme-glenmorangie .modal-hero { background-color: #3a3420; }
 
 @media (prefers-reduced-motion: reduce) {
   .flake,
