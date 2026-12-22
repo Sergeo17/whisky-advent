@@ -1,11 +1,11 @@
 /* The Whisky Advent -- published data. Future doors are sealed stubs; nothing to see here. */
-window.BUILD_MAX_DAY = 21;
+window.BUILD_MAX_DAY = 22;
 window.WHISKY_ADVENT = {
   "year": 2026,
   "timezone": "America/Los_Angeles",
   "startDate": "2026-12-01",
   "title": "The Whisky Advent",
-  "buildMaxDay": 21,
+  "buildMaxDay": 22,
   "bottles": [
     {
       "day": 1,
@@ -832,14 +832,72 @@ window.WHISKY_ADVENT = {
     },
     {
       "day": 22,
-      "locked": true,
-      "unlockDate": "2026-12-22",
-      "contributor": "Nathan Tidball"
+      "date": "2026-12-22",
+      "contributor": "Nathan Tidball",
+      "bottle": "Compass Box Orchard House",
+      "bottleShort": "Orchard House",
+      "style": "Blended Malt Scotch",
+      "distillery": "Compass Box Whisky Co.",
+      "location": "London, England",
+      "region": "Scotland (blended in London)",
+      "country": "England",
+      "lat": 51.494,
+      "lng": -0.256,
+      "theme": "orchard",
+      "hasNotes": true,
+      "noteSource": "contributor",
+      "notes": [
+        {
+          "type": "p",
+          "text": "A blended malt Scotch whisky from Compass Box Whisky Co., made by whiskymaker John Glaser. It's bottled at 46% ABV with no chill filtration and no added colour. The blend is mostly Clynelish and Linkwood aged largely in first-fill bourbon barrels, with smaller parts of Glen Moray, a sherried Speyside malt and a touch of Caol Ila."
+        },
+        {
+          "type": "tasting",
+          "items": [
+            {
+              "label": "Colour",
+              "text": "Bright straw with gold highlights"
+            },
+            {
+              "label": "Nose",
+              "text": "Crisp apple and pear, pineapple, lemon and lime zest, Earl Grey tea, apple blossom, honey, toffee"
+            },
+            {
+              "label": "Palate",
+              "text": "Fruity, malty and lightly gingery, with wild strawberry, vanilla shortbread, baking spice and honey. The body is crisp and slightly waxy."
+            },
+            {
+              "label": "Finish",
+              "text": "Light and fresh, with shortbread, citrus and soft toasted-oak spice"
+            }
+          ]
+        },
+        {
+          "type": "pairs",
+          "items": [
+            "Sushi or scallops",
+            "Grilled seafood",
+            "Aged cheese with fresh apple or pear",
+            "Smoked almonds"
+          ]
+        }
+      ],
+      "bottlePhoto": "img/bottles/day22-orchard-house.jpg",
+      "bottlePhotoAlt": "Bottle of Compass Box Orchard House",
+      "specs": {
+        "strength": "92 proof · 46% ABV",
+        "age": "No age statement"
+      },
+      "specsSource": "producer",
+      "distilleryNote": "Compass Box was founded in London in 2000 by whiskymaker John Glaser. It doesn’t distill its own whisky. Instead it selects whisky from various Scottish distilleries and blends and matures it, so it can make whiskies like Orchard House from a handpicked set of casks.",
+      "image": "img/illustrations/day22-orchard-house.jpg",
+      "imageAlt": "An autumn English orchard of apples and pears with London on the horizon and a blender's table of glasses, sample vials, orange peel, honey and vanilla."
     },
     {
       "day": 23,
       "locked": true,
-      "unlockDate": "2026-12-23"
+      "unlockDate": "2026-12-23",
+      "contributor": "Sharvil Shetty"
     },
     {
       "day": 24,

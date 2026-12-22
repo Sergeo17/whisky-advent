@@ -824,6 +824,11 @@ a { color: var(--gold); }
 .theme-kilkerran .modal-hero { background-color: #1a1410; }
 .theme-fireball .modal-hero { background-color: #3a1010; }
 .theme-glenmorangie .modal-hero { background-color: #3a3420; }
+.theme-orchard .modal-hero {
+  background-image: linear-gradient(180deg, rgba(20,20,8,0.15), rgba(12,10,6,0.85)),
+    radial-gradient(circle at 20% 30%, #f0d08a, transparent 35%),
+    linear-gradient(180deg, #cfe3b0, #4a6a38 60%, #2a3a20);
+}
 
 @media (prefers-reduced-motion: reduce) {
   .flake,
@@ -847,6 +852,7 @@ a { color: var(--gold); }
 .door.theme-islay.is-open .door-face { background-image: linear-gradient(180deg, rgba(0,0,0,.05) 20%, rgba(12,6,4,.88) 80%), linear-gradient(180deg, #4a5560, #0e1418); }
 .door.theme-oban.is-open .door-face { background-image: linear-gradient(180deg, rgba(0,0,0,.05) 20%, rgba(12,6,4,.88) 80%), linear-gradient(180deg, #9bb0c4, #1a2830); }
 .door.theme-kaiyo.is-open .door-face { background-image: linear-gradient(180deg, rgba(0,0,0,.05) 20%, rgba(12,6,4,.88) 80%), linear-gradient(180deg, #1a3048, #0c1420); }
+.door.theme-orchard.is-open .door-face { background-image: linear-gradient(180deg, rgba(0,0,0,.05) 20%, rgba(12,6,4,.88) 80%), linear-gradient(180deg, #cfe3b0, #2a3a20); }
 
 .door .bottle { overflow-wrap: anywhere; }
 
