@@ -1,11 +1,11 @@
 /* The Whisky Advent -- published data. Future doors are sealed stubs; nothing to see here. */
-window.BUILD_MAX_DAY = 22;
+window.BUILD_MAX_DAY = 23;
 window.WHISKY_ADVENT = {
   "year": 2026,
   "timezone": "America/Los_Angeles",
   "startDate": "2026-12-01",
   "title": "The Whisky Advent",
-  "buildMaxDay": 22,
+  "buildMaxDay": 23,
   "bottles": [
     {
       "day": 1,
@@ -895,14 +895,46 @@ window.WHISKY_ADVENT = {
     },
     {
       "day": 23,
-      "locked": true,
-      "unlockDate": "2026-12-23",
-      "contributor": "Sharvil Shetty"
+      "date": "2026-12-23",
+      "contributor": "Sharvil Shetty",
+      "bottle": "Indri Single Malt",
+      "bottleShort": "Indri Single Malt",
+      "style": "Indian Single Malt",
+      "distillery": "Indri (Piccadily) Distillery",
+      "location": "Indri, Haryana",
+      "region": "Haryana",
+      "country": "India",
+      "lat": 29.911209,
+      "lng": 76.983766,
+      "theme": "india",
+      "hasNotes": true,
+      "noteSource": "contributor",
+      "notes": [
+        {
+          "type": "p",
+          "text": "Funnily enough, even though this is an Indian whisky, I never tried it in India and only discovered it recently here in the US. It has quickly become one of my favorites because of its flavor profile."
+        },
+        {
+          "type": "p",
+          "text": "Indri (pronounced IN-dree) comes from the Sanskrit word for the five senses, and Trini means \"three\" for its bourbon, French wine, and sherry casks. First sips give you a tropical feel, with ripe mango, caramelized pineapple, honey, and vanilla alongside a hint of black tea and raisin. It stays smooth and warm with some undertones of spices."
+        }
+      ],
+      "bottlePhoto": "img/bottles/day23-indri.jpg",
+      "bottlePhotoAlt": "Bottle of Indri Single Malt",
+      "specs": {
+        "strength": "92 proof · 46% ABV",
+        "cask": "Triṇi · The Three Wood"
+      },
+      "specsSource": "bottle label",
+      "distilleryNote": "Indri is made by Piccadily Distilleries in the village of Indri in Haryana, near the Himalayan foothills. Indri-Trini was marketed as India’s first triple cask single malt, and it was made from Indian six-row barley grown in Rajasthan. It won Best in Show at the Whiskies of the World Awards in 2023.",
+      "image": "img/illustrations/day23-indri.jpg",
+      "imageAlt": "Sunny Indri village in Haryana with a mango tree, wheat fields, marigolds, a bullock cart and three casks (bourbon, French wine, sherry) beside a dram."
     },
     {
       "day": 24,
       "locked": true,
-      "unlockDate": "2026-12-24"
+      "unlockDate": "2026-12-24",
+      "contributor": "Sergio Umana"
     }
   ]
 };
