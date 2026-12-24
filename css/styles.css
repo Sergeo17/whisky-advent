@@ -834,6 +834,11 @@ a { color: var(--gold); }
     radial-gradient(circle at 80% 20%, #e07a2a, transparent 40%),
     linear-gradient(180deg, #c45a20, #5a2010);
 }
+.theme-finale .modal-hero {
+  background-image: linear-gradient(180deg, rgba(40,10,10,0.15), rgba(12,4,4,0.88)),
+    radial-gradient(circle at 50% 30%, #c47a2c, transparent 50%),
+    #2a1010;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .flake,
@@ -859,7 +864,7 @@ a { color: var(--gold); }
 .door.theme-kaiyo.is-open .door-face { background-image: linear-gradient(180deg, rgba(0,0,0,.05) 20%, rgba(12,6,4,.88) 80%), linear-gradient(180deg, #1a3048, #0c1420); }
 .door.theme-orchard.is-open .door-face { background-image: linear-gradient(180deg, rgba(0,0,0,.05) 20%, rgba(12,6,4,.88) 80%), linear-gradient(180deg, #cfe3b0, #2a3a20); }
 .door.theme-india.is-open .door-face { background-image: linear-gradient(180deg, rgba(0,0,0,.05) 20%, rgba(12,6,4,.88) 80%), linear-gradient(180deg, #c45a20, #5a2010); }
-
+.door.theme-finale.is-open .door-face { background-image: linear-gradient(180deg, rgba(0,0,0,.05) 20%, rgba(12,6,4,.88) 80%), radial-gradient(circle at 50% 30%, #c47a2c, #2a1010); }
 .door .bottle { overflow-wrap: anywhere; }
 
 /* Joe's bottle photos — doors and tasting-card portraits */

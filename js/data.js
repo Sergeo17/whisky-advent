@@ -1,11 +1,11 @@
 /* The Whisky Advent -- published data. Future doors are sealed stubs; nothing to see here. */
-window.BUILD_MAX_DAY = 23;
+window.BUILD_MAX_DAY = 24;
 window.WHISKY_ADVENT = {
   "year": 2026,
   "timezone": "America/Los_Angeles",
   "startDate": "2026-12-01",
   "title": "The Whisky Advent",
-  "buildMaxDay": 23,
+  "buildMaxDay": 24,
   "bottles": [
     {
       "day": 1,
@@ -932,9 +932,43 @@ window.WHISKY_ADVENT = {
     },
     {
       "day": 24,
-      "locked": true,
-      "unlockDate": "2026-12-24",
-      "contributor": "Sergio Umana"
+      "date": "2026-12-24",
+      "contributor": "Sergio Umana",
+      "bottle": "W.L. Weller Full Proof",
+      "bottleShort": "Weller Full Proof",
+      "style": "Kentucky Straight Wheated Bourbon",
+      "distillery": "Buffalo Trace Distillery",
+      "location": "Frankfort, Kentucky",
+      "region": "Kentucky",
+      "country": "United States",
+      "lat": 38.2182,
+      "lng": -84.8668,
+      "theme": "finale",
+      "badges": [
+        "Christmas Eve · Grand Finale"
+      ],
+      "hasNotes": true,
+      "noteSource": "contributor",
+      "notes": [
+        {
+          "type": "p",
+          "text": "Twenty-four doors, nine countries, and 77,874 miles later, we’ve made it to the finale. Saving a 114-proof heavy hitter felt like the right way to wrap up the calendar, and Weller Full Proof delivers — dark cherries, vanilla, and baked fruit on the nose, opening into rich caramel, demerara, cinnamon, and toasted oak on the palate. That soft wheat sweetness finishes long and warm with crème brûlée, chocolate, and spice. Pour it slow, raise a glass to the whole crew, and Happy Holidays."
+        },
+        {
+          "type": "funfact",
+          "text": "For the traveling salesperson nerds: our 24-pour order logged 77,874 miles (more than three times around the Earth). The provably optimal one-way route — sweeping from Osaka through Taiwan, India, Israel, London, Ireland, Scotland, Ontario, Kentucky, and Tennessee to Sonoma — is just 15,514 miles (5× shorter, saving 62,360 miles), or 20,821 miles as a closed loop."
+        }
+      ],
+      "bottlePhoto": "img/bottles/day24-weller.jpg",
+      "bottlePhotoAlt": "Bottle of W.L. Weller Full Proof",
+      "specs": {
+        "strength": "114 proof · 57% ABV"
+      },
+      "specsSource": "producer",
+      "distilleryNote": "W.L. Weller is a wheated bourbon made at Buffalo Trace Distillery in Frankfort, Kentucky. It’s named for William Larue Weller, who is credited as one of the first distillers to use wheat in place of rye in bourbon, which gives it that soft, sweet character.",
+      "image": "img/illustrations/day24-weller-full-proof.jpg",
+      "imageAlt": "A snowy Christmas-lit brick Kentucky distillery with a wreath, a buffalo on the hill, and a cherry-garnished bourbon on a barrel head beside creme brulee, demerara and cinnamon.",
+      "notesLocked": true
     }
   ]
 };
